@@ -101,7 +101,7 @@ class Joueur:
         if etab.nom in self._list_etablissements_acquis :
             self._list_etablissements_acquis[etab.nom][1]+=1
         else :
-            self._list_etablissements_acquis.append([etab, 1])
+            self._list_etablissements_acquis[etab.nom] = [etab, 1]
 
     def retire_etablissment (self, nom :str ):
         etab , qte = self.list_etablissements_acquis[nom]
@@ -109,7 +109,7 @@ class Joueur:
             del self._list_etablissements_acquis[nom]
         else :
             self._list_etablissements_acquis[nom][1] -= 1
-
+   
     def compte_categ (self , categorie : str):
         n = 0
         for etab , qte in self.list_etablissements_acquis.values() :
@@ -221,7 +221,7 @@ class Etablissement:
         if self.couleur == "bleu"  :
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de:
-                    montant = self.gain(proprietaire)
+                    montant = self._gain(proprietaire)
                     proprietaire._argent += montant
 
         if self.couleur == "rouge" and proprietaire is not joueur_actif:
@@ -265,10 +265,20 @@ class Foret(Etablissement):
 class Fromagerie(Etablissement):
     def __init__(self):
         super().__init__("Fromagerie",5,[7],"vert","usine",3,6)
+    
+    def gain (self,  proprietaire: Joueur):
+        exemplaire = proprietaire.compte_categ("ferme")     
+        montant = exemplaire * self;_rapport
+        return montant
 
 class Fabrique_de_meubles(Etablissement):
     def __init__(self):
         super().__init__("Fabriquedemeubles",3,[8],"vert","usine",3,6)
+
+    def gain (self,  proprietaire: Joueur):
+        exemplaire = proprietaire.compte_categ("nature")     
+        montant = exemplaire * self;_rapport
+        return montant
 
 class Mine(Etablissement):
     def __init__(self):
@@ -286,20 +296,41 @@ class Marche_de_fruits_et_legumes(Etablissement):
     def __init__(self):
         super().__init__("Marchedefruitsetlegumes",2,[11,12],"vert","marche",2,6)
 
+    def gain (self,  proprietaire: Joueur):
+        exemplaire = proprietaire.compte_categ("champs")     
+        montant = exemplaire * self;_rapport
+        return montant
+
 class Centre_d_affaires(Etablissement):
     def __init__(self):
         super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
 
-    def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'):
-        # question choix joueur et etablissement avec vérification
-        if joueur._nom not in Plateau._liste_joueur :
-            raise ValueError ("Ce Joueur n'est pas dans la partie")
-        if etablissment.nom not in joueur._liste_etablissements_acquis :
-            raise ValueError (f"{joueur._nom} ne possède pas {etablissment._nom}")
+    def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
+        mes_etablissement = proprietaire.etablissement_echangeable()
+        etablissement_autre = [(j,e) for j in plateau.list_joueur if j is not proprietaire for e in j.etablissement_echangeable()]
+        if len(mes_etablissement) == 0 :
+            raise ValueError ("Vous n'avez pas de cartes échangeable")
+        elif len(etablissment_autre [1] ) == 0 :
+            raise ValueError ("Il n'y a pas de cartes échangeable")
+        m = # question de quelle etablissement on veut donner
+        a = #question 1 quel joueur on choisi question 2 quelle etablissement on choisi 
+        mon_etablissement = mes_etablissement[m]
+        autre_joueur , autre_etablissement = etablissement_autre [a]
+        proprietaire.retire_etablissement(mon_etablissement.nom)
+        autre_joueur.retire_etablissement(autre_etablissement.nom)
+        proprietaire.ajouter_etablissement(autre_etablissement)
+        autre_joueur.ajouter_etablissement(mon_etablissement)
+        print(f"{proprietaire.nom} échange {mon_etablissement.nom} contre {autre_etablissement.nom} de {autre_joueur.nom}")
 
 class Stade(Etablissement):
     def __init__(self):
         super().__init__("Stade",6,[6],"violet","ville",2,4)
+    
+    def activer_violet(self, propriétaire, plateau):
+        for autre in plateau._list._joueur: #mettre getter
+            montant = autre.payer_limite(self._rapport)
+            proprietaire.paie(montant)
+            print(f"{autre.nom} paye {montant} à {propritaire.nom}")
 
 class Chaine_de_Television(Etablissement):
     def __init__(self):
