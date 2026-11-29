@@ -124,7 +124,7 @@ class Joueur:
                 etab_dispo.append(etab)
         return (etab_dispo)
 
-    def acheter (self, etab : Etablissement, plateau : 'Plateau'):
+    def acheter (self, etab : 'Etablissement' , plateau : 'Plateau'):
         if self._argent < etab.cout :
             raise ValueError ("Pas assez d'argent")
         elif etab.nombre_ex==0:
