@@ -110,7 +110,7 @@ class Joueur:
         if etab.nom in self._list_etablissements_acquis :
             self._list_etablissements_acquis[etab.nom][1]+=1
         else :
-            self._list_etablissements_acquis.append([etab,1])
+            self._list_etablissements_acquis.append[etab.nom] = [etab, 1]
             
     def retire_etablissment (self, nom :str ):
         etab , qte = self.list_etablissements_acquis[nom]
@@ -118,6 +118,20 @@ class Joueur:
             del self._list_etablissements_acquis[nom]
         else :
             self._list_etablissements_acquis[nom][1] -= 1
+
+    def compte_categ (self , categorie : str):
+        n = 0
+        for etab , qte in self.list_etablissements_acquis :
+            if etab.categorie == categorie :
+                n += qte
+        return n
+
+    def etablissement_echangeable (self):
+        etab_dispo = []
+        for etab in self._list_etablissements_acquis :
+            if etab.couleur != "violet" :
+                etab_dispo.append(etab)
+        return (etab_dispo)
 
     def acheter (self, nom : str, plateau : 'Plateau'):
         etab = plateau.etablissement(nom)
@@ -128,7 +142,7 @@ class Joueur:
         elif etab._couleur == "violet" and etab.nom in self._list_etablissements_acquis:
             raise ValueError ("Vous ne pouvez avoir qu'un exemplaire")
         else:
-            self._payer(etab._valeur)
+            self._payer(etab._cout)
             self._nombre_ex-=1 # il faut le changer avec la liste du plateau
             self.ajouter_etablissement(etab)
     
@@ -282,12 +296,22 @@ class Centre_d_affaires(Etablissement):
     def __init__(self):
         super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
 
-    def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'):
-        # question choix joueur et etablissement avec vérification
-        if joueur._nom not in Plateau._liste_joueur :
-            raise ValueError ("Ce Joueur n'est pas dans la partie")
-        if etablissment.nom not in joueur._liste_etablissements_acquis :
-            raise ValueError (f"{joueur._nom} ne possède pas {etablissment._nom}")
+    def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
+        mes_etablissement = proprietaire.etablissement_echangeable()
+        etablissement_autre = [(j,e) for j in plateau.list_joueur if j is not proprietaire for e in j.etablissement_echangeable()]
+        if len(mes_etablissement) == 0 :
+            raise ValueError ("Vous n'avez pas de cartes échangeable")
+        elif len(etablissment_autre [1] ) == 0 :
+            raise ValueError ("Il n'y a pas de cartes échangeable")
+        m = # question de quelle etablissement on veut donner
+        a = #question 1 quel joueur on choisi question 2 quelle etablissement on choisi 
+        mon_etablissement = mes_etablissement[m]
+        autre_joueur , autre_etablissement = etablissement_autre [a]
+        proprietaire.retire_etablissement(mon_etablissement.nom)
+        autre_joueur.retire_etablissement(autre_etablissement.nom)
+        proprietaire.ajouter_etablissement(autre_etablissement)
+        autre_joueur.ajouter_etablissement(mon_etablissement)
+        print(f"{proprietaire.nom} échange {mon_etablissement.nom} contre {autre_etablissement.nom} de {autre_joueur.nom}")
 
 class Stade(Etablissement):
     def __init__(self):
