@@ -399,17 +399,16 @@ class Plateau:
                 return True
         return False
 
-    def demarrer_jeu(self):
-        list_ordre=[] #COMPLETER LISTE ORDRE RAMY
+    def demarrer_jeu(self,list_ordre):
         tour=list_ordre[0]
 
-        while not partie_terminee(self):
+        while not self.partie_terminee():
             self.jouer_action(self,tour)
             if tour==len(list_ordre-1):
                 tour=0
             else:
                 tour=tour+1
-
+                
     def etablissements_effet(self,joueur,lancer_de):
         list_effets=[]
         for etablissement in joueur.list_etablissements_acquis:
