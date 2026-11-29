@@ -337,7 +337,8 @@ class Chaine_de_Television(Etablissement):
 
 
 class OrdreJoueurs:
-    def __init__(self,joueurs:list[str]):
+    def __init__(self,joueurs):
+        print(joueurs)
         if not 2<= len(joueurs)<=4:
             raise ValueError("Il faut entre 2 et 4 joueurs")
         self._joueurs:list[str]=joueurs
@@ -349,7 +350,7 @@ class OrdreJoueurs:
         for joueur in self._joueurs:
             score=random.randint(1,6)
             self._scores[joueur]=score
-            print (f" {joueur} obtient {score}")
+            print (f" {joueur.nom} obtient {score}")
 
     def a_des_egalites(self)->bool:
         """Renvoie True si au moins deux joueurs ont le meme score"""
