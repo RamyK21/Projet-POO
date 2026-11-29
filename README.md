@@ -93,10 +93,11 @@ class Joueur:
         return self._list_etablissements_acquis
 
     def possede_monuments(self, monuments :Monuments ):
-        for m in range (len(self.list_monuments_acquis)):
+        for m in self.list_monuments_acquis :
             if m == monuments :
                 return True
-
+        return False
+    
     def ajouter_etablissement (self , etab : 'Etablissement'):
         if etab.nom in self._list_etablissements_acquis :
             self._list_etablissements_acquis[etab.nom][1]+=1
@@ -205,7 +206,7 @@ class Etablissement:
 
     def gain (self , proprietaire: Joueur):
         montant = self._rapport
-        if self._categorie in ("magasin", "cafe") and proprietaire.possede_monument("CentreCommercial"):
+        if self._categorie in ("magasin", "cafe") and proprietaire.possede_monuments("Centre Commercial"):
             montant +=1
         return montant
 
