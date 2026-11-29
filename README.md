@@ -26,7 +26,7 @@ class De:
             if self._resultat == d :
                 self._Tour_bonus = True
             self._resultat += d
-        return [self._resultat,False]
+        return [self._resultat,self._Tour_bonus]
 
 class Monuments:
     def __init__(self,nom:str,cout:int):
@@ -228,7 +228,7 @@ class Etablissement:
         if self._couleur == "rouge" and proprietaire is not joueur_actif:
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de :
-                    montant = joueur_actif.paye_limite(self.gain(proprietaire))
+                    montant = joueur_actif.payer_limite(self.gain(proprietaire))
                     proprietaire._argent += montant
 
         elif self._couleur == "violet" and proprietaire is joueur_actif :
@@ -471,11 +471,13 @@ class Plateau:
 
         for joueur in self._list_joueur:
             if joueur!=tour:
-                for etablissement in joueur.list_etablissements_acquis.values():
-                    etablissement[0].activer(joueur, tour, self, lancer_valeur) ### bizarre de mettre plateau et la valeur des dés
+                for etablissement , qte in list(joueur.list_etablissements_acquis.values()):
+                    for i in range(qte) :
+                        etablissement.activer(joueur, tour, self, lancer_valeur) ### bizarre de mettre plateau et la valeur des dés
 
-        for etablissement in tour.list_etablissements_acquis.values():
-            etablissement[0].activer(tour, tour, self, lancer_valeur)
+        for etablissement , qte in list(tour.list_etablissements_acquis.values()):
+            for i in range(qte): 
+                etablissement.activer(tour, tour, self, lancer_valeur)
 
         print(f"Vous avez {tour.argent} pièces.")
 
@@ -488,7 +490,7 @@ class Plateau:
         else:
             print("Voici les établissements que vous pouvez acheter :")
             for i in range (nombre_etablissements_achetables):
-                print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces")
+                print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces il en reste {etablissements_achetables[i].nombre_ex}")
             achat_etablissement=input("Souhaitez-vous acheter un établissement ? (Y or N)")
             if achat_etablissement=="Y":
                 numero_etablissement=int(input("Quel établissement voulez-vous acheter ? Dites son numéro.")) ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
@@ -573,13 +575,13 @@ Jeu.ajouter_monument(centre_commercial)
 Jeu.ajouter_monument(parc_dattraction)
 Jeu.ajouter_monument(tour_radio)
 
-
+for joueur in Jeu.list_joueurs():
+    joueur.ajouter_etablissement(champs_de_ble)
+    joueur.ajouter_etablissement(boulangerie)
 
 
 
 Jeu.demarrer_jeu(Jeu.list_joueurs())
-
-
 
 
 
