@@ -375,11 +375,15 @@ class Plateau:
         self._list_monuments=[]
         self._list_etablissements=[]
         self._catalogue = {}
+        les_des=De()
         if ordre_joueurs is not None:
             self._list_joueur=ordre_joueurs.determiner_ordre()
         else:
             self._list_joueur=[]
         print("Joueurs dans l'ordre de jeu: {self._list_joueur}")
+
+    def list_joueurs(self):
+        return self._list_joueur
 
     def ajouter_joueur(self,nom:str,IA:bool):
         for joueur in self._list_joueur:
@@ -403,12 +407,12 @@ class Plateau:
         tour=list_ordre[0]
 
         while not self.partie_terminee():
-            self.jouer_action(self,tour)
+            self.jouer_action(tour)
             if tour==len(list_ordre-1):
                 tour=0
             else:
                 tour=tour+1
-                
+
     def etablissements_effet(self,joueur,lancer_de):
         list_effets=[]
         for etablissement in joueur.list_etablissements_acquis:
@@ -419,19 +423,20 @@ class Plateau:
 
 
     def jouer_action(self,tour):
-        print("Au tour de ", tour)
+        print("Au tour de ", tour.nom)
         nombre_des=1
         for monument in tour.list_etablissements_acquis:
             if monument.nom=="Gare":
                 nombre_des=int(input("Combien de dés veux-tu lancer ? (1 or 2)"))
-        [lancer_valeur,double]=De.lancer(nombre_des)
+        [lancer_valeur,double]=les_des.lancer(nombre_des)
         print(f"Ton lancer de dés a fait", lancer_valeur)
 
+        relancer="N"
         for monument in tour.list_etablissements_acquis:
             if monument.nom=="Tour Radio":
                 relancer=input("Voulez-vous relancer les dés ? (Y or N)")
         if relancer=="Y":
-            [lancer_valeur,double]=De.lancer(nombre_des)
+            [lancer_valeur,double]=les_des.lancer(nombre_des)
             print(f"Ton lancer de dés a fait", lancer_valeur)
 
         for joueur in self._list_joueur:
