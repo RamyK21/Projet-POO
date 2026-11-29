@@ -142,7 +142,7 @@ class Joueur:
         elif etab._couleur == "violet" and etab.nom in self._list_etablissements_acquis:
             raise ValueError ("Vous ne pouvez avoir qu'un exemplaire")
         else:
-            self._payer(etab._cout)
+            self.payer(etab._cout)
             #self._nombre_ex-=1 # il faut le changer avec la liste du plateau
             self.ajouter_etablissement(etab)
     
