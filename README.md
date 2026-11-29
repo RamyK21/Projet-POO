@@ -110,7 +110,7 @@ class Joueur:
         if etab.nom in self._list_etablissements_acquis :
             self._list_etablissements_acquis[etab.nom][1]+=1
         else :
-            self._list_etablissements_acquis.append[etab.nom] = [etab, 1]
+            self._list_etablissements_acquis[etab.nom] = [etab, 1]
             
     def retire_etablissment (self, nom :str ):
         etab , qte = self.list_etablissements_acquis[nom]
