@@ -143,7 +143,7 @@ class Joueur:
             raise ValueError ("Vous ne pouvez avoir qu'un exemplaire")
         else:
             self._payer(etab._cout)
-            self._nombre_ex-=1 # il faut le changer avec la liste du plateau
+            #self._nombre_ex-=1 # il faut le changer avec la liste du plateau
             self.ajouter_etablissement(etab)
     
     def acheter_monuments(self, monuments: Monuments):
