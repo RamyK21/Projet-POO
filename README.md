@@ -386,6 +386,10 @@ class Plateau:
         """Retourne les établissements que le joueur peut payer."""
        return [carte for carte in self._list_etablissements if carte.cout <= joueur.argent]
 
+    def monuments_achetables(self, joueur) -> list:
+        """Retourne les monuments que le joueur peut payer."""
+       return [carte for carte in self._list_monuments if carte.cout <= joueur.argent]
+
     def list_joueurs(self):
         return self._list_joueur
 
