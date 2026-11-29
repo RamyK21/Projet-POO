@@ -382,6 +382,10 @@ class Plateau:
             self._list_joueur=[]
         print("Joueurs dans l'ordre de jeu: {self._list_joueur}")
 
+    def etablissements_achetables(self, joueur) -> list:
+        """Retourne les établissements que le joueur peut payer."""
+       return [carte for carte in self._list_etablissements if carte.cout <= joueur.argent]
+
     def list_joueurs(self):
         return self._list_joueur
 
