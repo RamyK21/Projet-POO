@@ -395,6 +395,7 @@ class Plateau:
 
 
     def jouer_action(self,tour):
+        print("Au tour de ", tour)
         nombre_des=1
         for monument in tour.list_etablissements_acquis:
             if monument.nom=="Gare":
