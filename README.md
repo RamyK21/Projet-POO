@@ -485,7 +485,7 @@ class Plateau:
         else:
             print("Voici les établissements que vous pouvez acheter :")
             for i in range (nombre_etablissements_achetables):
-                print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces")
+                print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces il en reste {etablissements_achetables[i].nombre_ex}")
             achat_etablissement=input("Souhaitez-vous acheter un établissement ? (Y or N)")
             if achat_etablissement=="Y":
                 numero_etablissement=int(input("Quel établissement voulez-vous acheter ? Dites son numéro.")) ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
