@@ -121,14 +121,14 @@ class Joueur:
 
     def compte_categ (self , categorie : str):
         n = 0
-        for etab , qte in self.list_etablissements_acquis :
+        for etab , qte in self.list_etablissements_acquis.values() :
             if etab.categorie == categorie :
                 n += qte
         return n
 
     def etablissement_echangeable (self):
         etab_dispo = []
-        for etab in self._list_etablissements_acquis :
+        for etab , qte in self._list_etablissements_acquis.values() :
             if etab.couleur != "violet" :
                 etab_dispo.append(etab)
         return (etab_dispo)
@@ -271,11 +271,21 @@ class Foret(Etablissement):
 class Fromagerie(Etablissement):
     def __init__(self):
         super().__init__("Fromagerie",5,[7],"vert","usine",3,6)
-
+    
+    def gain (self,  proprietaire: Joueur):
+        exemplaire = proprietaire.compte_categ("ferme")     
+        montant = exemplaire * self;_rapport
+        return montant
+        
 class Fabrique_de_meubles(Etablissement):
     def __init__(self):
         super().__init__("Fabriquedemeubles",3,[8],"vert","usine",3,6)
 
+    def gain (self,  proprietaire: Joueur):
+        exemplaire = proprietaire.compte_categ("nature")     
+        montant = exemplaire * self;_rapport
+        return montant
+        
 class Mine(Etablissement):
     def __init__(self):
         super().__init__("Mine",6,[9],"bleu","nature",5,6)
@@ -292,6 +302,11 @@ class Marche_de_fruits_et_legumes(Etablissement):
     def __init__(self):
         super().__init__("Marchedefruitsetlegumes",2,[11,12],"vert","marche",2,6)
 
+    def gain (self,  proprietaire: Joueur):
+        exemplaire = proprietaire.compte_categ("champs")     
+        montant = exemplaire * self;_rapport
+        return montant
+        
 class Centre_d_affaires(Etablissement):
     def __init__(self):
         super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
