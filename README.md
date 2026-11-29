@@ -406,8 +406,17 @@ class Plateau:
                 raise ValueError("Ce nom est déjà utilisé.")
         self._list_joueur.append(Joueur(nom,IA))
 
-    def etablissment (self, nom : str):
-        if nom not in self._catalogue :
+
+    def ajouter_monument(self,monument):
+        self._list_monuments.append(monument)
+
+    def ajouter_etablissement(self,etablissement):
+        self._list_etablissements.append(etablissement)
+        self._catalogue[etablissement.nom]= [etablissement, etablissement.nombre_ex]
+
+    def etablissement (self, nom : str):
+        print(self._catalogue)
+        if nom not in self._catalogue.values() :
             raise ValueError(f"{nom} n'est pas dans le jeu ")
         else :
             return (self._catalogue[nom])
@@ -484,25 +493,25 @@ class Plateau:
             for i in range (nombre_etablissements_achetables):
                 print(f"{etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces")
             achat_etablissement=input("Souhaitez-vous acheter un établissement ? (Y or N)")
-            if achat_etablissement==Y:
-                nom_etablissement_acheter=input("Quel établissement voulez-vous acheter ?") ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
-                tour.acheter(nom_etablissement_acheter,self)
-                print("Vous avez acheté", nom_etablissement_acheter)
+            if achat_etablissement=="Y":
+                numero_etablissement=int(input("Quel établissement voulez-vous acheter ? Dites son numéro.")) ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
+                tour.acheter(etablissements_achetables[numero_etablissement-1].nom,self)
+                print("Vous avez acheté", nom_etablissement_a_acheter)
                 print(f"Vous avez tour.argent pièces.")
                 achat=True
 
 
         if achat==False:
             monuments_achetables=self.monuments_achetables(tour) ### créer la fonction qui renvoie les monuments pouvant être achetés
-            nombre_monuments_achetables=len(etablissements_achetables)
+            nombre_monuments_achetables=len(monuments_achetables)
             if nombre_monuments_achetables==0:
                 print("Vous ne pouvez acheter aucun monument.")
             else:
-                print("Voici les établissements que vous pouvez acheter :")
-                for i in range (nombre_etablissements_achetables):
-                    print("etablissements_achetables[i].nom")
-                achat_monument=input("Souhaitez-vous acheter un établissement ? (Y or N)")
-                if achat_monument==Y:
+                print("Voici les monuments que vous pouvez acheter :")
+                for i in range (nombre_monuments_achetables):
+                    print("monuments_achetables[i].nom")
+                achat_monument=input("Souhaitez-vous acheter un monument ? (Y or N)")
+                if achat_monument=="Y":
                     nom_monument_acheter=input("Quel monument voulez-vous acheter ?") ### vérifier qu'il fait partie de la liste
                     tour.acheter_monuments(nom_monument_acheter)
                     print("Vous avez acheté", nom_monument_acheter)
