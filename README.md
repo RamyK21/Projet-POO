@@ -382,15 +382,6 @@ class Plateau:
             self._list_joueur=[]
         print("Joueurs dans l'ordre de jeu: {self._list_joueur}")
 
-    def etablissements_achetables(self, joueur) -> list:
-        """Retourne les établissements que le joueur peut payer."""
-        return [carte for carte in self._list_etablissements if carte.cout <= joueur.argent]
-
-
-    def monuments_achetables(self, joueur) -> list:
-        """Retourne les monuments que le joueur peut payer."""
-        return [carte for carte in self._list_monuments if carte.cout <= joueur.argent]
-
     def list_joueurs(self):
         return self._list_joueur
 
@@ -414,13 +405,14 @@ class Plateau:
 
     def demarrer_jeu(self,list_ordre):
         tour=list_ordre[0]
-
+        indice=0
         while not self.partie_terminee():
             self.jouer_action(tour)
-            if tour==len(list_ordre-1):
-                tour=0
+            if indice==len(list_ordre)-1:
+                indice=0
             else:
-                tour=tour+1
+                indice=indice+1
+            tour=list_ordre[indice]
 
     def etablissements_effet(self,joueur,lancer_de):
         list_effets=[]
@@ -429,6 +421,14 @@ class Plateau:
                 list_effets.append(etablissement)
         return(list_effets)
 
+    def etablissements_achetables(self, joueur) -> list:
+        """Retourne les établissements que le joueur peut payer."""
+        return [carte for carte in self._list_etablissements if carte.cout <= joueur.argent]
+
+
+    def monuments_achetables(self, joueur) -> list:
+        """Retourne les monuments que le joueur peut payer."""
+        return [carte for carte in self._list_monuments if carte.cout <= joueur.argent]
 
 
     def jouer_action(self,tour):
@@ -460,7 +460,7 @@ class Plateau:
 
 
         achat=False
-        etablissements_achetables=tour.etablissements_achetables() ### créer la fonction qui renvoie les établissement pouvant être achetés
+        etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
         nombre_etablissements_achetables=len(etablissements_achetables)
         if nombre_etablissements_achetables==0:
             print("Vous ne pouvez acheter aucun établissement.")
@@ -478,7 +478,7 @@ class Plateau:
 
 
         if achat==False:
-            monuments_achetables=tour.monuments_achetables() ### créer la fonction qui renvoie les monuments pouvant être achetés
+            monuments_achetables=self.monuments_achetables(tour) ### créer la fonction qui renvoie les monuments pouvant être achetés
             nombre_monuments_achetables=len(etablissements_achetables)
             if nombre_monuments_achetables==0:
                 print("Vous ne pouvez acheter aucun monument.")
