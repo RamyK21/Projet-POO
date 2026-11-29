@@ -5,20 +5,13 @@ import random
 from abc import ABC, abstractmethod
 
 class De:
-    def __init__(self, seed=None,joueur:None): #le hasard est différent à chaque lancer puisque seed=None
+    def __init__(self, seed=None): #le hasard est différent à chaque lancer puisque seed=None
         self._hasard= random.Random(seed)
         self._resultat = 0
-        self._joueur=joueur
-        self._Tour_bonus=False
 
     @property
     def resultat (self):
         return self._resultat
-    
-    @property 
-    def tour_bonus(self):
-        return self._Tour_bonus
-        
 
     def lancer(self, nombre_des):
         """Lance 1 ou 2 dés à 6 faces et renvoie la liste des résultats."""
@@ -26,16 +19,14 @@ class De:
         self._Tour_bonus = False
         if nombre_des not in (1, 2):
             raise ValueError("Le nombre de dés doit être 1 ou 2.")
-        if nombre_des == 2 and self._joueur is not None and "Gare" not in self.Joueur._liste_monuments_acquis:
+        if nombre_des == 2 and "Gare" not in self.Joueur._liste_monuments_acquis:
             raise ValueError("Vous ne possedez pas la Gare")
-        tirages=[]
         for _ in range(nombre_des):
             d = self._hasard.randint(1, 6)
-            tirages.append(d)
-            self._resultat+=d 
-        if nombre_des==2 and tirages[0]==tirages[1]:
-            self._Tour_bonus=True
-        return self._resultat, self.Tour_bonus
+            if self._resultat == d :
+                self._Tour_bonus = True
+            self._resultat += d
+        return [self._resultat,False]
 
 class Monuments:
     def __init__(self,nom:str,cout:int):
@@ -105,13 +96,13 @@ class Joueur:
         for m in range (len(self.list_monuments_acquis)):
             if m == monuments :
                 return True
-   
+
     def ajouter_etablissement (self , etab : 'Etablissement'):
         if etab.nom in self._list_etablissements_acquis :
             self._list_etablissements_acquis[etab.nom][1]+=1
         else :
-            self._list_etablissements_acquis[etab.nom] = [etab, 1]
-            
+            self._list_etablissements_acquis.append([etab, 1])
+
     def retire_etablissment (self, nom :str ):
         etab , qte = self.list_etablissements_acquis[nom]
         if qte == 1 :
@@ -133,8 +124,7 @@ class Joueur:
                 etab_dispo.append(etab)
         return (etab_dispo)
 
-    def acheter (self, nom : str, plateau : 'Plateau'):
-        etab = plateau.etablissement(nom)
+    def acheter (self, etab : Etablissement, plateau : 'Plateau'):
         if self._argent < etab.cout :
             raise ValueError ("Pas assez d'argent")
         elif etab.nombre_ex==0:
@@ -143,9 +133,9 @@ class Joueur:
             raise ValueError ("Vous ne pouvez avoir qu'un exemplaire")
         else:
             self.payer(etab._cout)
-            #self._nombre_ex-=1 # il faut le changer avec la liste du plateau
+            etab.nbr_ex(etab.nombre_ex-1)
             self.ajouter_etablissement(etab)
-    
+
     def acheter_monuments(self, monuments: Monuments):
         if self.possede_monuments(monuments) :
             raise ValueError(f"Vous possedez déjà {monuments.nom}")
@@ -168,6 +158,7 @@ class Joueur:
         pay_max = min(self._argent, montant)
         self._argent-= pay_max
         return pay_max
+
 
 class Etablissement:
     liste_couleur = ["bleu","vert","rouge","violet"]
@@ -209,6 +200,9 @@ class Etablissement:
     def nombre_ex(self):
         return(self._nombre_ex)
 
+    def nbr_ex(self,nombre_exemplaire):
+        self._nombre_ex=nombre_exemplaire
+
     def gain (self , proprietaire: Joueur):
         montant = self._rapport
         if self._categorie in ("magasin", "cafe") and proprietaire.possede_monument("CentreCommercial"):
@@ -227,7 +221,7 @@ class Etablissement:
         if self.couleur == "bleu"  :
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de:
-                    montant = self._gain(proprietaire)
+                    montant = self.gain(proprietaire)
                     proprietaire._argent += montant
 
         if self.couleur == "rouge" and proprietaire is not joueur_actif:
@@ -271,21 +265,11 @@ class Foret(Etablissement):
 class Fromagerie(Etablissement):
     def __init__(self):
         super().__init__("Fromagerie",5,[7],"vert","usine",3,6)
-    
-    def gain (self,  proprietaire: Joueur):
-        exemplaire = proprietaire.compte_categ("ferme")     
-        montant = exemplaire * self;_rapport
-        return montant
-        
+
 class Fabrique_de_meubles(Etablissement):
     def __init__(self):
         super().__init__("Fabriquedemeubles",3,[8],"vert","usine",3,6)
 
-    def gain (self,  proprietaire: Joueur):
-        exemplaire = proprietaire.compte_categ("nature")     
-        montant = exemplaire * self;_rapport
-        return montant
-        
 class Mine(Etablissement):
     def __init__(self):
         super().__init__("Mine",6,[9],"bleu","nature",5,6)
@@ -302,42 +286,21 @@ class Marche_de_fruits_et_legumes(Etablissement):
     def __init__(self):
         super().__init__("Marchedefruitsetlegumes",2,[11,12],"vert","marche",2,6)
 
-    def gain (self,  proprietaire: Joueur):
-        exemplaire = proprietaire.compte_categ("champs")     
-        montant = exemplaire * self;_rapport
-        return montant
-        
 class Centre_d_affaires(Etablissement):
     def __init__(self):
         super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
 
-    def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
-        mes_etablissement = proprietaire.etablissement_echangeable()
-        etablissement_autre = [(j,e) for j in plateau.list_joueur if j is not proprietaire for e in j.etablissement_echangeable()]
-        if len(mes_etablissement) == 0 :
-            raise ValueError ("Vous n'avez pas de cartes échangeable")
-        elif len(etablissment_autre [1] ) == 0 :
-            raise ValueError ("Il n'y a pas de cartes échangeable")
-        m = # question de quelle etablissement on veut donner
-        a = #question 1 quel joueur on choisi question 2 quelle etablissement on choisi 
-        mon_etablissement = mes_etablissement[m]
-        autre_joueur , autre_etablissement = etablissement_autre [a]
-        proprietaire.retire_etablissement(mon_etablissement.nom)
-        autre_joueur.retire_etablissement(autre_etablissement.nom)
-        proprietaire.ajouter_etablissement(autre_etablissement)
-        autre_joueur.ajouter_etablissement(mon_etablissement)
-        print(f"{proprietaire.nom} échange {mon_etablissement.nom} contre {autre_etablissement.nom} de {autre_joueur.nom}")
+    def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'):
+        # question choix joueur et etablissement avec vérification
+        if joueur._nom not in Plateau._liste_joueur :
+            raise ValueError ("Ce Joueur n'est pas dans la partie")
+        if etablissment.nom not in joueur._liste_etablissements_acquis :
+            raise ValueError (f"{joueur._nom} ne possède pas {etablissment._nom}")
 
 class Stade(Etablissement):
     def __init__(self):
         super().__init__("Stade",6,[6],"violet","ville",2,4)
-    
-    def activer_violet(self, propriétaire, plateau):
-        for autre in plateau._list._joueur: #mettre getter
-            montant = autre.payer_limite(self._rapport)
-            proprietaire.paie(montant)
-            print(f"{autre.nom} paye {montant} à {propritaire.nom}")
-            
+
 class Chaine_de_Television(Etablissement):
     def __init__(self):
         super().__init__("ChainedeTelevision",7,[6],"violet","ville",5,4)
@@ -391,11 +354,8 @@ class Plateau:
         self._list_etablissements=[]
         self._catalogue = {}
         les_des=De()
-        if ordre_joueurs is not None:
-            self._list_joueur=ordre_joueurs.determiner_ordre()
-        else:
-            self._list_joueur=[]
-        print("Joueurs dans l'ordre de jeu: {self._list_joueur}")
+        self._list_joueur=[]
+
 
     def list_joueurs(self):
         return self._list_joueur
@@ -415,7 +375,6 @@ class Plateau:
         self._catalogue[etablissement.nom]= [etablissement, etablissement.nombre_ex]
 
     def etablissement (self, nom : str):
-        print(self._catalogue)
         if nom not in self._catalogue.values() :
             raise ValueError(f"{nom} n'est pas dans le jeu ")
         else :
@@ -437,6 +396,10 @@ class Plateau:
             else:
                 indice=indice+1
             tour=list_ordre[indice]
+        for joueur in list_ordre:
+            if len(joueur.list_monuments_acquis)==4:
+                print(f"C'est {joueur.nom} qui a gagné la partie !")
+
 
     def etablissements_effet(self,joueur,lancer_de):
         list_effets=[]
@@ -447,25 +410,25 @@ class Plateau:
 
     def etablissements_achetables(self, joueur) -> list:
         """Retourne les établissements que le joueur peut payer."""
-        return [carte for carte in self._list_etablissements if carte.cout <= joueur.argent]
+        return [carte for carte in self._list_etablissements if (carte.cout <= joueur.argent and carte.nombre_ex!=0)]
 
 
     def monuments_achetables(self, joueur) -> list:
         """Retourne les monuments que le joueur peut payer."""
-        return [carte for carte in self._list_monuments if carte.cout <= joueur.argent]
+        return [carte for carte in self._list_monuments if (carte.cout <= joueur.argent and carte not in joueur.list_monuments_acquis)]
 
 
     def jouer_action(self,tour):
         print("Au tour de ", tour.nom)
         nombre_des=1
-        for monument in tour.list_etablissements_acquis:
+        for monument in tour.list_monuments_acquis:
             if monument.nom=="Gare":
                 nombre_des=int(input("Combien de dés veux-tu lancer ? (1 or 2)"))
         [lancer_valeur,double]=les_des.lancer(nombre_des)
         print(f"Ton lancer de dés a fait", lancer_valeur)
 
         relancer="N"
-        for monument in tour.list_etablissements_acquis:
+        for monument in tour.list_monuments_acquis:
             if monument.nom=="Tour Radio":
                 relancer=input("Voulez-vous relancer les dés ? (Y or N)")
         if relancer=="Y":
@@ -475,10 +438,10 @@ class Plateau:
         for joueur in self._list_joueur:
             if joueur!=tour:
                 for etablissement in joueur.list_etablissements_acquis:
-                    etablissement.activer(joueur, tour, "Plateau", lancer_valeur[0]) ### bizarre de mettre plateau et la valeur des dés
+                    etablissement[0].activer(joueur, tour, self, lancer_valeur) ### bizarre de mettre plateau et la valeur des dés
 
         for etablissement in tour.list_etablissements_acquis:
-            etablissement.activer(tour, tour, "Plateau", lancer_valeur[0])
+            etablissement[0].activer(tour, tour, self, lancer_valeur)
 
         print(f"Vous avez {tour.argent} pièces.")
 
@@ -491,13 +454,13 @@ class Plateau:
         else:
             print("Voici les établissements que vous pouvez acheter :")
             for i in range (nombre_etablissements_achetables):
-                print(f"{etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces")
+                print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces")
             achat_etablissement=input("Souhaitez-vous acheter un établissement ? (Y or N)")
             if achat_etablissement=="Y":
                 numero_etablissement=int(input("Quel établissement voulez-vous acheter ? Dites son numéro.")) ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
-                tour.acheter(etablissements_achetables[numero_etablissement-1].nom,self)
-                print("Vous avez acheté", nom_etablissement_a_acheter)
-                print(f"Vous avez tour.argent pièces.")
+                tour.acheter(etablissements_achetables[numero_etablissement-1],self)
+                print(f"Vous avez acheté {etablissements_achetables[numero_etablissement-1].nom}")
+                print(f"Il vous reste {tour.argent} pièces.")
                 achat=True
 
 
@@ -509,22 +472,85 @@ class Plateau:
             else:
                 print("Voici les monuments que vous pouvez acheter :")
                 for i in range (nombre_monuments_achetables):
-                    print("monuments_achetables[i].nom")
+                    print(f"Numéro {i+1}: {monuments_achetables[i].nom} pour {monuments_achetables[i].cout} pièces")
                 achat_monument=input("Souhaitez-vous acheter un monument ? (Y or N)")
                 if achat_monument=="Y":
-                    nom_monument_acheter=input("Quel monument voulez-vous acheter ?") ### vérifier qu'il fait partie de la liste
-                    tour.acheter_monuments(nom_monument_acheter)
-                    print("Vous avez acheté", nom_monument_acheter)
-                    print(f"Vous avez tour.argent pièces.")
+                    numero_monument=int(input("Quel monument voulez-vous acheter ? Dites son numéro.")) ### vérifier qu'il fait partie de la liste
+                    tour.acheter_monuments(monuments_achetables[numero_monument-1])
+                    print(f"Vous avez acheté {monuments_achetables[numero_monument-1].nom}")
+                    print(f"Vous avez {tour.argent} pièces.")
 
         ### si le joueur possède le parc d'attractions et a fait un double, on remet son nom au début de la liste des tours
-        for monument in tour.list_etablissements_acquis:
+        for monument in tour.list_monuments_acquis:
             if monument.nom=="Parc d'attraction" and double==True:
                 self.jouer_action(tour)
 
 
 
-Plateau=Plateau()
 
-# Michel=Joueur("Michel",False)
-# Michel.acheter_etablissement(Plateau._list_etablissements[0])
+
+Jeu=Plateau()
+Jeu.ajouter_joueur("Michel",False)
+Jeu.ajouter_joueur("Jean",False)
+Jeu.ajouter_joueur("Jack",False)
+# list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
+les_des=De()
+
+champs_de_ble=Champs_de_ble()
+ferme=Ferme()
+boulangerie=Boulangerie()
+cafe=Cafe()
+superette=Superette()
+foret=Foret()
+fromagerie=Fromagerie()
+fabrique_de_meubles=Fabrique_de_meubles()
+mine=Mine()
+restaurant=Restaurant()
+verger=Verger()
+marche_de_fruits_et_legumes=Marche_de_fruits_et_legumes()
+centre_d_affaires=Centre_d_affaires()
+stade=Stade()
+chaine_de_Television=Chaine_de_Television()
+
+
+Jeu.ajouter_etablissement(champs_de_ble)
+Jeu.ajouter_etablissement(ferme)
+Jeu.ajouter_etablissement(boulangerie)
+Jeu.ajouter_etablissement(cafe)
+Jeu.ajouter_etablissement(superette)
+Jeu.ajouter_etablissement(foret)
+Jeu.ajouter_etablissement(fromagerie)
+Jeu.ajouter_etablissement(fabrique_de_meubles)
+Jeu.ajouter_etablissement(mine)
+Jeu.ajouter_etablissement(restaurant)
+Jeu.ajouter_etablissement(verger)
+Jeu.ajouter_etablissement(marche_de_fruits_et_legumes)
+Jeu.ajouter_etablissement(centre_d_affaires)
+Jeu.ajouter_etablissement(stade)
+Jeu.ajouter_etablissement(chaine_de_Television)
+
+gare=Gare()
+centre_commercial=Centre_commercial()
+parc_dattraction=Parc_dattraction()
+tour_radio=Tour_radio()
+
+Jeu.ajouter_monument(gare)
+Jeu.ajouter_monument(centre_commercial)
+Jeu.ajouter_monument(parc_dattraction)
+Jeu.ajouter_monument(tour_radio)
+
+
+
+
+
+Jeu.demarrer_jeu(Jeu.list_joueurs())
+
+
+
+
+
+
+
+
+
+
