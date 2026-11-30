@@ -350,9 +350,12 @@ class Stade(Etablissement):
     
     def activer_violet(self, proprietaire, plateau):
         for autre in plateau.list._joueurs(): #mettre getter
-            montant = autre.payer_limite(self._rapport)
-            proprietaire.paie(montant)
-            print(f"{autre.nom} paye {montant} à {proprietaire.nom}")
+            if autre is not proprietaire:
+                montant = autre.payer_limite(self._rapport)
+                proprietaire.paie(montant)
+                print(f"{autre.nom} paye {montant} à {proprietaire.nom}")
+                print(f"{autre.nom} argent : {autre.argent}")
+        print (f"{proprietaire.nom} argent : {proprietaire.argent}")
 
 class Chaine_de_Television(Etablissement):
     def __init__(self):
@@ -366,6 +369,9 @@ class Chaine_de_Television(Etablissement):
         autre = autre_l[C-1]
         montant = autre.payer_limite(self._rapport)
         proprietaire.paie(montant)
+        print(f"{autre.nom} à donné {montant} à {proprietaire.nom}")
+        print(f"{autre.nom} argent : {autre.argent}")
+        print(f"{proprietaire.nom} argent : {proprietaire.argent}")
 
 
 
