@@ -349,7 +349,7 @@ class Stade(Etablissement):
         super().__init__("Stade",6,[6],"violet","ville",2,4)
     
     def activer_violet(self, proprietaire, plateau):
-        for autre in plateau.list._joueurs(): #mettre getter
+        for autre in plateau.list_joueurs(): #mettre getter
             if autre is not proprietaire:
                 montant = autre.payer_limite(self._rapport)
                 proprietaire.paie(montant)
