@@ -13,13 +13,13 @@ class De:
     def resultat (self):
         return self._resultat
 
-    def lancer(self, nombre_des):
+    def lancer(self, nombre_des, joueur : 'Joueur'):
         """Lance 1 ou 2 dés à 6 faces et renvoie la liste des résultats."""
         self._resultat = 0
         self._Tour_bonus = False
         if nombre_des not in (1, 2):
             print("Le nombre de dés doit être 1 ou 2.")
-        if nombre_des == 2 and "Gare" not in self.Joueur._liste_monuments_acquis:
+        if nombre_des == 2 and "Gare" not in joueur._list_monuments_acquis:
             print("Vous ne possedez pas la Gare")
         for _ in range(nombre_des):
             d = self._hasard.randint(1, 6)
@@ -64,7 +64,7 @@ class Tour_radio (Monuments):
 class Joueur:
     def __init__(self,nom:str,IA:bool):
         self._nom:str=nom
-        self._argent:int=3
+        self._argent:int=1000
         self._list_monuments_acquis:list=[]
         self._list_etablissements_acquis:list={}  #rajouter deux établissements de base
         self._nombre_dés:int=1
@@ -307,18 +307,37 @@ class Centre_d_affaires(Etablissement):
         super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
 
     def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
-        mes_etablissement = proprietaire.etablissement_echangeable()
-        etablissement_autre = [(j,e) for j in plateau.list_joueur() if j is not proprietaire for e in j.etablissement_echangeable()]
-        if len(mes_etablissement) == 0 :
+        n=0
+        mes_etablissements = proprietaire.etablissement_echangeable()
+        autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and  len(j.etablissement_echangeable())>0]
+        if len(mes_etablissements) == 0 :
             print("Vous n'avez pas de cartes échangeable")
             return
-        elif len(etablissement_autre [1] ) == 0 :
+        elif len(autre_l) == 0 :
             print("Il n'y a pas de cartes échangeable")
             return
-        m = 0# question de quelle etablissement on veut donner
-        a = 0#question 1 quel joueur on choisi question 2 quelle etablissement on choisi 
-        mon_etablissement = mes_etablissement[m]
-        autre_joueur , autre_etablissement = etablissement_autre [a]
+        for k in range(len(mes_etablissements)):
+            print(f"{k+1} : {mes_etablissements[k].nom}")
+        R = int(input("Quel établissement voulez-vous échanger ? Dites son numéro."))
+        print ("Quel Joueur souhaitez vous voler")
+        for autre in plateau.list_joueurs() :
+            if autre is not proprietaire:
+                Liste = []
+                n += 1
+                autre_echange = autre.etablissement_echangeable()
+                for k in range (len(autre_echange)):
+                    Liste.append(autre_echange[k].nom)
+                print(f"{n} : {autre.nom} {Liste}")
+        N = int(input("Dites son numéro."))
+        J = plateau.list_joueurs()[N-1]
+        for j in range (len(J.etablissement_echangeable())):
+            print(f"{j+1} : {J.etablissement_echangeable()[j].nom}")
+        E = int(input("Quel établissement voulez-vous prendre ? Dites son numéro."))
+        
+        mon_etablissement = mes_etablissements[R-1]
+        autre_joueur = autre_l[N-1]
+        autre_carte = autre_joueur.etablissement_echangeable()
+        autre_etablissement = autre_carte[E-1]
         proprietaire.retire_etablissement(mon_etablissement.nom)
         autre_joueur.retire_etablissement(autre_etablissement.nom)
         proprietaire.ajouter_etablissement(autre_etablissement)
@@ -330,7 +349,7 @@ class Stade(Etablissement):
         super().__init__("Stade",6,[6],"violet","ville",2,4)
     
     def activer_violet(self, proprietaire, plateau):
-        for autre in plateau._list._joueur(): #mettre getter
+        for autre in plateau.list._joueurs(): #mettre getter
             montant = autre.payer_limite(self._rapport)
             proprietaire.paie(montant)
             print(f"{autre.nom} paye {montant} à {proprietaire.nom}")
@@ -458,7 +477,7 @@ class Plateau:
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Gare":
                 nombre_des=int(input("Combien de dés veux-tu lancer ? (1 or 2)"))
-        [lancer_valeur,double]=les_des.lancer(nombre_des)
+        [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
         print(f"Ton lancer de dés a fait", lancer_valeur)
 
         relancer="N"
@@ -466,7 +485,7 @@ class Plateau:
             if monument.nom=="Tour Radio":
                 relancer=input("Voulez-vous relancer les dés ? (Y or N)")
         if relancer=="Y":
-            [lancer_valeur,double]=les_des.lancer(nombre_des)
+            [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
             print(f"Ton lancer de dés a fait", lancer_valeur)
 
         for joueur in self._list_joueur:
@@ -489,7 +508,7 @@ class Plateau:
             print("Vous ne pouvez acheter aucun établissement.")
         else:
             print("Voici les établissements que vous pouvez acheter :")
-            for i in range (nombre_etablissements_achetables):
+            for i in range (nombre_etablissements_achetables ):
                 print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces il en reste {etablissements_achetables[i].nombre_ex}")
             achat_etablissement=input("Souhaitez-vous acheter un établissement ? (Y or N)")
             if achat_etablissement=="Y":
@@ -526,7 +545,7 @@ class Plateau:
 
 
 Jeu=Plateau()
-Jeu.ajouter_joueur("Michel",False)
+Jeu.ajouter_joueur("Sacha",False)
 Jeu.ajouter_joueur("Jean",False)
 Jeu.ajouter_joueur("Jack",False)
 # list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
@@ -582,6 +601,3 @@ for joueur in Jeu.list_joueurs():
 
 
 Jeu.demarrer_jeu(Jeu.list_joueurs())
-
-
-
