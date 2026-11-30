@@ -359,11 +359,13 @@ class Chaine_de_Television(Etablissement):
         super().__init__("ChainedeTelevision",7,[6],"violet","ville",5,4)
 
     def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
-        #cible question avec vérification
-        for autre in plateau.liste_joueurs() :
-            if autre is not proprietaire :
-                montant = autre._payer_limite(self._rapport)
-                proprietaire.gagner(montant)
+        autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire]
+        for k in range(len(autre_l)):
+            print(f"{k+1} : {autre_l[k].nom} argent : {autre_l[k].argent}")
+        C = int(input("A quel joueur voulez-vous prendre de l'argent ? Dites son numéro."))
+        autre = autre_l[C-1]
+        montant = autre.payer_limite(self._rapport)
+        proprietaire.paie(montant)
 
 
 
@@ -478,7 +480,7 @@ class Plateau:
             if monument.nom=="Gare":
                 nombre_des=int(input("Combien de dés veux-tu lancer ? (1 or 2)"))
         [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
-        print(f"Ton lancer de dés a fait", lancer_valeur)
+        print(f"Ton lancer de dés a fait {lancer_valeur}")
 
         relancer="N"
         for monument in tour.list_monuments_acquis:
@@ -486,7 +488,7 @@ class Plateau:
                 relancer=input("Voulez-vous relancer les dés ? (Y or N)")
         if relancer=="Y":
             [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
-            print(f"Ton lancer de dés a fait", lancer_valeur)
+            print(f"Ton lancer de dés a fait {lancer_valeur}")
 
         for joueur in self._list_joueur:
             if joueur!=tour:
