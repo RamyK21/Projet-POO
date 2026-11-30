@@ -521,7 +521,14 @@ class Plateau:
         nombre_des=1
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Gare":
-                nombre_des=int(input("Combien de dés veux-tu lancer ? (1 or 2)"))
+                nombre_des= -16
+                while not ( nombre_des == 1 or nombre_des == 2):
+                    reponse = input("Combien de dés veux-tu lancer ? (1 or 2)")
+                    if reponse.isdigit(): 
+                        nombre_des = int(reponse)
+                    if not (nombre_des == 1 or nombre_des == 2):
+                        print("Ce n'est pas une réponse proposé, essayez encore")
+                    
         [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
         print(f"Ton lancer de dés a fait {lancer_valeur}")
 
@@ -546,6 +553,7 @@ class Plateau:
         
         print("-" * 40)
         print(f"Vous avez {tour.argent} pièces.")
+        print()
 
         
         #achat=False
@@ -555,13 +563,13 @@ class Plateau:
             print("Vous ne pouvez acheter aucun établissement.")
         else:
             print("Voici les établissements que vous pouvez acheter :")
-            print("Numéro 0 : Ne rien faire")
+            print("   Numéro 0 : Ne rien faire")
             for i in range (nombre_etablissements_achetables ):
-                print(f"Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces il en reste {etablissements_achetables[i].nombre_ex}")
+                print(f"   Numéro {i+1}: {etablissements_achetables[i].nom} pour {etablissements_achetables[i].cout} pièces il en reste {etablissements_achetables[i].nombre_ex}")
             #achat_etablissement=input("Souhaitez-vous acheter un établissement ? (Y or N)")
             #if achat_etablissement=="Y":
-            print(f"Numéro {nombre_etablissements_achetables + 1} : Acheter un monument")
-            numero_etablissement= -16
+            print(f"   Numéro {nombre_etablissements_achetables + 1} : Acheter un monument")
+            numero_etablissement= -32
             while not (0 <= numero_etablissement <= (nombre_etablissements_achetables+1)):
                 reponse = input("Que souhaitez vous faire ? Dites son numéro.") ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
                 if reponse.isdigit():
@@ -580,6 +588,7 @@ class Plateau:
                 print(f"Vous avez acheté {etablissements_achetables[numero_etablissement-1].nom}")
                 print(f"Il vous reste {tour.argent} pièces.")
                 achat = True
+            print()
             
             
 
@@ -591,10 +600,10 @@ class Plateau:
             else:
                 print("Voici les monuments que vous pouvez acheter :")
                 for i in range (nombre_monuments_achetables):
-                    print(f"Numéro {i+1}: {monuments_achetables[i].nom} pour {monuments_achetables[i].cout} pièces")
+                    print(f"   Numéro {i+1}: {monuments_achetables[i].nom} pour {monuments_achetables[i].cout} pièces")
             #achat_monument=input("Souhaitez-vous acheter un monument ? (Y or N)")
             #if achat_monument=="Y":
-            numero_monument= -32
+            numero_monument= -64
             while not (0<= numero_monument <= nombre_monuments_achetables):
                        reponse_m = input("Quel monument voulez-vous acheter ? Dites son numéro.")
                        if reponse_m.isdigit():
