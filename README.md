@@ -318,6 +318,9 @@ class Centre_d_affaires(Etablissement):
             return
         for k in range(len(mes_etablissements)):
             print(f"{k+1} : {mes_etablissements[k].nom}")
+        P = input("Voulez vous échanger un établissement, (Y or N)")
+        if P == "N" :
+            return
         R = int(input("Quel établissement voulez-vous échanger ? Dites son numéro."))
         print ("Quel Joueur souhaitez vous voler")
         for autre in plateau.list_joueurs() :
@@ -490,7 +493,7 @@ class Plateau:
 
         relancer="N"
         for monument in tour.list_monuments_acquis:
-            if monument.nom=="Tour Radio":
+            if monument.nom=="Tour radio":
                 relancer=input("Voulez-vous relancer les dés ? (Y or N)")
         if relancer=="Y":
             [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
