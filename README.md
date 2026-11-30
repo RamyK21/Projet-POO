@@ -619,7 +619,8 @@ Jeu=Plateau()
 Jeu.ajouter_joueur("Sacha",False)
 Jeu.ajouter_joueur("Jean",False)
 Jeu.ajouter_joueur("Jack",False)
-# list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
+list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
+ordre=list_des_joueurs.determiner_ordre()
 les_des=De()
 
 champs_de_ble=Champs_de_ble()
@@ -671,4 +672,4 @@ for joueur in Jeu.list_joueurs():
 
 
 
-Jeu.demarrer_jeu(Jeu.list_joueurs())
+Jeu.demarrer_jeu(ordre)
