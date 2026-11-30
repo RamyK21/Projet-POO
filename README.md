@@ -219,18 +219,25 @@ class Etablissement:
                     montant = self.gain(proprietaire)
                     self.gain
                     joueur_actif.paie(montant)
+                    print(f"l'etablissement {self._nom} vous à rapporter {montant} pièces")
+                    print()
 
         if self._couleur == "bleu"  :
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de:
                     montant = self.gain(proprietaire)
                     proprietaire._argent += montant
+                    print(f"l'etablissment {self.nom} à rapporter à {proprietaire.nom} {montant} pièces")
+                    print()
 
         if self._couleur == "rouge" and proprietaire is not joueur_actif:
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de :
                     montant = joueur_actif.payer_limite(self.gain(proprietaire))
                     proprietaire._argent += montant
+                    print(f"{joueur_actif.nom} à perdu {montant} pièces à cause du {self.nom}")
+                    print(f"l'etablissement {self._nom} à rapporter à {proprietaire.nom} {montant} pièces")
+                    print()
 
         elif self._couleur == "violet" and proprietaire is joueur_actif :
             for i in range (len(self.valeur)):
@@ -364,6 +371,7 @@ class Centre_d_affaires(Etablissement):
         proprietaire.ajouter_etablissement(autre_etablissement)
         autre_joueur.ajouter_etablissement(mon_etablissement)
         print(f"{proprietaire.nom} échange {mon_etablissement.nom} contre {autre_etablissement.nom} de {autre_joueur.nom}")
+        print()
 
 class Stade(Etablissement):
     def __init__(self):
@@ -507,7 +515,9 @@ class Plateau:
 
 
     def jouer_action(self,tour):
+        print("\n" + "=" * 40)
         print("Au tour de ", tour.nom)
+        print("." * 40)
         nombre_des=1
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Gare":
@@ -522,6 +532,7 @@ class Plateau:
         if relancer=="Y":
             [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
             print(f"Ton lancer de dés a fait {lancer_valeur}")
+        print("-" * 40)
 
         for joueur in self._list_joueur:
             if joueur!=tour:
@@ -532,10 +543,11 @@ class Plateau:
         for etablissement , qte in list(tour.list_etablissements_acquis.values()):
             for i in range(qte): 
                 etablissement.activer(tour, tour, self, lancer_valeur)
-
+        
+        print("-" * 40)
         print(f"Vous avez {tour.argent} pièces.")
 
-
+        
         #achat=False
         etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
         nombre_etablissements_achetables=len(etablissements_achetables)
@@ -592,6 +604,7 @@ class Plateau:
             tour.acheter_monuments(monuments_achetables[numero_monument-1])
             print(f"Vous avez acheté {monuments_achetables[numero_monument-1].nom}")
             print(f"Vous avez {tour.argent} pièces.")
+        print("=" * 40)
 
         ### si le joueur possède le parc d'attractions et a fait un double, on remet son nom au début de la liste des tours
         for monument in tour.list_monuments_acquis:
