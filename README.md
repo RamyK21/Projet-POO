@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Éditeur de Spyder
+Created on Tue Dec  1 09:31:01 2026
 
-Ceci est un script temporaire.
+@author: longu
 """
-
-# Projet-POO
 
 import numpy as np
 import random
@@ -26,8 +24,6 @@ class De:
         self._Tour_bonus = False
         if nombre_des not in (1, 2):
             print("Le nombre de dés doit être 1 ou 2.")
-        if nombre_des == 2 and "Gare" not in joueur._list_monuments_acquis:
-            print("Vous ne possedez pas la Gare")
         for _ in range(nombre_des):
             d = self._hasard.randint(1, 6)
             if self._resultat == d :
@@ -226,7 +222,7 @@ class Etablissement:
                     montant = self.gain(proprietaire)
                     self.gain
                     joueur_actif.paie(montant)
-                    print(f"L'établissement {self._nom} vous a rapporté {montant} pièces")
+                    print(f"l'etablissement {self._nom} vous à rapporter {montant} pièces")
                     print()
 
         if self._couleur == "bleu"  :
@@ -234,7 +230,7 @@ class Etablissement:
                 if self._valeur[i] == resultat_de:
                     montant = self.gain(proprietaire)
                     proprietaire._argent += montant
-                    print(f"L'établissment {self.nom} a rapporté à {proprietaire.nom} {montant} pièces")
+                    print(f"l'etablissment {self.nom} à rapporter à {proprietaire.nom} {montant} pièces")
                     print()
 
         if self._couleur == "rouge" and proprietaire is not joueur_actif:
@@ -243,7 +239,7 @@ class Etablissement:
                     montant = joueur_actif.payer_limite(self.gain(proprietaire))
                     proprietaire._argent += montant
                     print(f"{joueur_actif.nom} à perdu {montant} pièces à cause du {self.nom}")
-                    print(f"L'établissement {self._nom} a rapporté à {proprietaire.nom} {montant} pièces")
+                    print(f"l'etablissement {self._nom} à rapporter à {proprietaire.nom} {montant} pièces")
                     print()
 
         elif self._couleur == "violet" and proprietaire is joueur_actif :
@@ -326,10 +322,10 @@ class Centre_d_affaires(Etablissement):
         mes_etablissements = proprietaire.etablissement_echangeable()
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and  len(j.etablissement_echangeable())>0]
         if len(mes_etablissements) == 0 :
-            print("Vous n'avez pas de carte échangeable")
+            print("Vous n'avez pas de cartes échangeable")
             return
         elif len(autre_l) == 0 :
-            print("Il n'y a pas de carte échangeable")
+            print("Il n'y a pas de cartes échangeable")
             return
         for k in range(len(mes_etablissements)):
             print(f"{k+1} : {mes_etablissements[k].nom}")
@@ -342,8 +338,8 @@ class Centre_d_affaires(Etablissement):
             if reponse.isdigit():
                 R = int(reponse)
             if not (1 <= R <= len(mes_etablissements)):
-                print("Ce n'est pas une réponse proposée, essayez encore")
-        print ("Quel Joueur souhaitez vous voler ?")
+                print("Ce n'est pas une réponse proposé, essayez encore")
+        print ("Quel Joueur souhaitez vous voler")
         for autre in plateau.list_joueurs() :
             if autre is not proprietaire:
                 Liste = []
@@ -358,7 +354,7 @@ class Centre_d_affaires(Etablissement):
             if reponse.isdigit():
                 N = int(reponse)
             if not (1 <= N <= len(autre_echange)):
-                print("Ce n'est pas une réponse proposée, essayez encore")
+                print("Ce n'est pas une réponse proposé, essayez encore")
         J = plateau.list_joueurs()[N-1]
         for j in range (len(J.etablissement_echangeable())):
             print(f"{j+1} : {J.etablissement_echangeable()[j].nom}")
@@ -368,7 +364,7 @@ class Centre_d_affaires(Etablissement):
             if reponse.isdigit():
                 E = int(reponse)
             if not (1 <= E <=len(J.etablissement_echangeable())):
-                print("Ce n'est pas une réponse proposée, essayez encore")
+                print("Ce n'est pas une réponse proposé, essayez encore")
         mon_etablissement = mes_etablissements[R-1]
         autre_joueur = autre_l[N-1]
         autre_carte = autre_joueur.etablissement_echangeable()
@@ -407,7 +403,7 @@ class Chaine_de_Television(Etablissement):
             if reponse.isdigit():
                 C = int(reponse)
             if not (1 <= C <= len(autre_l)):
-                print("Ce n'est pas une réponse proposée, essayez encore")
+                print("Ce n'est pas une réponse proposé, essayez encore")
         autre = autre_l[C-1]
         montant = autre.payer_limite(self._rapport)
         proprietaire.paie(montant)
@@ -456,7 +452,6 @@ class Plateau:
         self._list_monuments=[]
         self._list_etablissements=[]
         self._catalogue = {}
-        les_des=De()
         self._list_joueur=[]
 
 
@@ -534,7 +529,7 @@ class Plateau:
                     if reponse.isdigit(): 
                         nombre_des = int(reponse)
                     if not (nombre_des == 1 or nombre_des == 2):
-                        print("Ce n'est pas une réponse proposée, essayez encore")
+                        print("Ce n'est pas une réponse proposé, essayez encore")
                     
         [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
         print(f"Ton lancer de dés a fait {lancer_valeur}")
@@ -547,12 +542,14 @@ class Plateau:
             [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
             print(f"Ton lancer de dés a fait {lancer_valeur}")
         print("-" * 40)
-
+        self.jouer_etablissement(tour,lancer_valeur,double)
+        
+    def jouer_etablissement(self,tour,lancer_valeur,double):
         for joueur in self._list_joueur:
             if joueur!=tour:
                 for etablissement , qte in list(joueur.list_etablissements_acquis.values()):
                     for i in range(qte) :
-                        etablissement.activer(joueur, tour, self, lancer_valeur)
+                        etablissement.activer(joueur, tour, self, lancer_valeur) ### bizarre de mettre plateau et la valeur des dés
 
         for etablissement , qte in list(tour.list_etablissements_acquis.values()):
             for i in range(qte): 
@@ -561,9 +558,10 @@ class Plateau:
         print("-" * 40)
         print(f"Vous avez {tour.argent} pièces.")
         print()
+        self.achat_etablissment(tour,double)
 
-        
-        etablissements_achetables=self.etablissements_achetables(tour)
+    def achat_etablissment(self,tour,double):
+        etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
         nombre_etablissements_achetables=len(etablissements_achetables)
         if nombre_etablissements_achetables==0:
             print("Vous ne pouvez acheter aucun établissement.")
@@ -575,11 +573,12 @@ class Plateau:
             print(f"   Numéro {nombre_etablissements_achetables + 1} : Acheter un monument")
             numero_etablissement= -32
             while not (0 <= numero_etablissement <= (nombre_etablissements_achetables+1)):
-                reponse = input("Que souhaitez vous faire ? Dites son numéro.")
+                reponse = input("Que souhaitez vous faire ? Dites son numéro.") ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
                 if reponse.isdigit():
                     numero_etablissement = int(reponse)
                 if not (0 <= numero_etablissement <= (nombre_etablissements_achetables +1 )):
-                    print("Ce n'est pas une réponse proposée, essayez encore")            
+                    print("Ce n'est pas une réponse proposé, essayez encore")
+            
             if numero_etablissement == (nombre_etablissements_achetables+1 ):
                 achat=False
                 
@@ -592,31 +591,38 @@ class Plateau:
                 print(f"Il vous reste {tour.argent} pièces.")
                 achat = True
             print()
+            self.achat_monument(tour,achat,double)
             
             
-
+    def achat_monument(self,tour,achat,double):
         if achat==False:
-            monuments_achetables=self.monuments_achetables(tour)
+            monuments_achetables=self.monuments_achetables(tour) ### créer la fonction qui renvoie les monuments pouvant être achetés
             nombre_monuments_achetables=len(monuments_achetables)
             if nombre_monuments_achetables==0:
                 print("Vous ne pouvez acheter aucun monument.")
+                print()
+                self.achat_etablissment(tour,double)
             else:
                 print("Voici les monuments que vous pouvez acheter :")
+                print("   Numero 0 : Revenir à l'achat d'établissement")
                 for i in range (nombre_monuments_achetables):
                     print(f"   Numéro {i+1}: {monuments_achetables[i].nom} pour {monuments_achetables[i].cout} pièces")
             numero_monument= -64
-            while not (1<= numero_monument <= nombre_monuments_achetables):
+            while not (0<= numero_monument <= nombre_monuments_achetables):
                        reponse_m = input("Quel monument voulez-vous acheter ? Dites son numéro.")
                        if reponse_m.isdigit():
                            numero_monument = int(reponse_m) ### vérifier qu'il fait partie de la liste
-                       if not (1 <= numero_monument <= nombre_monuments_achetables ):
-                           print("Ce n'est pas une réponse proposée, essayez encore")
+                       if not (0 <= numero_monument <= nombre_monuments_achetables ):
+                           print("Ce n'est pas une réponse proposé, essayez encore")
+            if numero_monument == 0 :
+                print()
+                self.achat_etablissment(tour,double)                
             tour.acheter_monuments(monuments_achetables[numero_monument-1])
             print(f"Vous avez acheté {monuments_achetables[numero_monument-1].nom}")
             print(f"Vous avez {tour.argent} pièces.")
         print("=" * 40)
 
-        ### si le joueur possède le parc d'attractions et a fait un double, on le fait rejouer
+        ### si le joueur possède le parc d'attractions et a fait un double, on remet son nom au début de la liste des tours
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Parc d'attraction" and double==True:
                 self.jouer_action(tour)
@@ -627,8 +633,8 @@ class Plateau:
 
 Jeu=Plateau()
 Jeu.ajouter_joueur("Sacha",False)
-Jeu.ajouter_joueur("Jean",False)
-Jeu.ajouter_joueur("Jack",False)
+Jeu.ajouter_joueur("Ramy",False)
+Jeu.ajouter_joueur("Swen",False)
 list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
 ordre=list_des_joueurs.determiner_ordre()
 les_des=De()
