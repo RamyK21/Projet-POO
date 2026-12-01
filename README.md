@@ -1,9 +1,4 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Tue Dec  1 09:31:01 2026
-
-@author: longu
-"""
+##Projet POO
 
 import numpy as np
 import random
