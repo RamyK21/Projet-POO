@@ -616,7 +616,7 @@ class Plateau:
             print(f"Vous avez {tour.argent} pièces.")
         print("=" * 40)
 
-        ### si le joueur possède le parc d'attractions et a fait un double, on remet son nom au début de la liste des tours
+        ### si le joueur possède le parc d'attractions et a fait un double, on le fait rejouer
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Parc d'attraction" and double==True:
                 self.jouer_action(tour)
