@@ -60,6 +60,39 @@ class Tour_radio (Monuments):
     def __init__(self):
         super().__init__("Tour radio",22)
 
+class Affichage:
+    def __init__(self):
+        pass 
+    
+    def aff_compte(self,nom,argent):
+        print (f"{nom} argent : {argent}")
+        print()
+        
+    def aff_payerl(self,autre,argent,proprio,etab):
+        print(f"{autre} paye {argent} à {proprio} à cause de l'établissement {etab}" )
+        print()
+        
+    def aff_gain(self,nom,etab,argent):
+        print(f"l'établissement {etab} à rapporter à {nom} {argent} pièces")
+        print()
+    
+    def question_Y_N(self,question):
+        R = -1
+        while not (R == "Y" or R == "N"):
+            R = input(question)
+            if not (R == "Y" or R == "N"):
+                print("Ce n'est pas une réponse proposé, essayez encore")
+        return(R)
+    
+    def question_choix(self,question,a,b):
+        R=-2
+        while not (a<= R <=b):
+            reponse = input(question)
+            if reponse.isdigit():
+                R = int(reponse)
+            if not (a<= R <=b):
+                print("Ce n'est pas une réponse proposé, essayez encore")
+
 class Joueur:
     def __init__(self,nom:str,IA:bool):
         self._nom:str=nom
