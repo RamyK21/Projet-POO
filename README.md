@@ -254,25 +254,22 @@ class Etablissement:
                     montant = self.gain(proprietaire)
                     self.gain
                     joueur_actif.paie(montant)
-                    print(f"l'etablissement {self._nom} vous à rapporter {montant} pièces")
-                    print()
-
+                    Affichage().aff_gain(joueur_actif.nom, self.nom, montant)
+                    
         if self._couleur == "bleu"  :
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de:
                     montant = self.gain(proprietaire)
                     proprietaire._argent += montant
-                    print(f"l'etablissment {self.nom} à rapporter à {proprietaire.nom} {montant} pièces")
-                    print()
+                    Affichage().aff_gain(proprietaire.nom, self.nom, montant)
 
         if self._couleur == "rouge" and proprietaire is not joueur_actif:
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de :
                     montant = joueur_actif.payer_limite(self.gain(proprietaire))
                     proprietaire._argent += montant
-                    print(f"{joueur_actif.nom} à perdu {montant} pièces à cause du {self.nom}")
-                    print(f"l'etablissement {self._nom} à rapporter à {proprietaire.nom} {montant} pièces")
-                    print()
+                    Affichage().aff_payerl(joueur_actif.nom, montant, proprietaire.nom, self.nom)
+                    Affichage().aff_gain(proprietaire.nom, self.nom, montant)
 
         elif self._couleur == "violet" and proprietaire is joueur_actif :
             for i in range (len(self.valeur)):
@@ -417,9 +414,9 @@ class Stade(Etablissement):
             if autre is not proprietaire:
                 montant = autre.payer_limite(self._rapport)
                 proprietaire.paie(montant)
-                print(f"{autre.nom} paye {montant} à {proprietaire.nom}")
-                print(f"{autre.nom} argent : {autre.argent}")
-        print (f"{proprietaire.nom} argent : {proprietaire.argent}")
+                Affichage().aff_payerl(autre.nom,montant,proprietaire.nom,self.nom)
+                Affichage().aff_compte(autre.nom,autre.argent)
+        Affichage().aff_compte(proprietaire.nom, proprietaire.argent)
 
 class Chaine_de_Television(Etablissement):
     def __init__(self):
