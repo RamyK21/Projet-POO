@@ -552,7 +552,7 @@ class Plateau:
             if joueur!=tour:
                 for etablissement , qte in list(joueur.list_etablissements_acquis.values()):
                     for i in range(qte) :
-                        etablissement.activer(joueur, tour, self, lancer_valeur) ### bizarre de mettre plateau et la valeur des dés
+                        etablissement.activer(joueur, tour, self, lancer_valeur)
 
         for etablissement , qte in list(tour.list_etablissements_acquis.values()):
             for i in range(qte): 
@@ -563,7 +563,7 @@ class Plateau:
         print()
 
         
-        etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
+        etablissements_achetables=self.etablissements_achetables(tour)
         nombre_etablissements_achetables=len(etablissements_achetables)
         if nombre_etablissements_achetables==0:
             print("Vous ne pouvez acheter aucun établissement.")
@@ -575,7 +575,7 @@ class Plateau:
             print(f"   Numéro {nombre_etablissements_achetables + 1} : Acheter un monument")
             numero_etablissement= -32
             while not (0 <= numero_etablissement <= (nombre_etablissements_achetables+1)):
-                reponse = input("Que souhaitez vous faire ? Dites son numéro.") ### vérifier qu'il fait partie de la liste et plutôt demander un chiffre lié à l'établissement'
+                reponse = input("Que souhaitez vous faire ? Dites son numéro.")
                 if reponse.isdigit():
                     numero_etablissement = int(reponse)
                 if not (0 <= numero_etablissement <= (nombre_etablissements_achetables +1 )):
@@ -596,7 +596,7 @@ class Plateau:
             
 
         if achat==False:
-            monuments_achetables=self.monuments_achetables(tour) ### créer la fonction qui renvoie les monuments pouvant être achetés
+            monuments_achetables=self.monuments_achetables(tour)
             nombre_monuments_achetables=len(monuments_achetables)
             if nombre_monuments_achetables==0:
                 print("Vous ne pouvez acheter aucun monument.")
