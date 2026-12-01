@@ -595,6 +595,7 @@ class Plateau:
         self.achat_etablissment(tour, double)
             
     def achat_etablissment(self,tour,double):
+        achat = True
         etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
         nombre_etablissements_achetables=len(etablissements_achetables)
         if nombre_etablissements_achetables==0:
@@ -610,17 +611,22 @@ class Plateau:
             
             if numero_etablissement == (nombre_etablissements_achetables+1 ):
                 achat=False
+                print()
+                self.achat_monument(tour,achat,double)
                 
             elif numero_etablissement == 0:
-                achat = True
-            
+                print()
+                for monument in tour.list_monuments_acquis:
+                    if monument.nom=="Parc d'attraction" and double==True:
+                        self.jouer_action(tour)
+                        return
             else:
                 tour.acheter(etablissements_achetables[numero_etablissement-1],self)
                 Affichage().affirmation(f"Vous avez acheté {etablissements_achetables[numero_etablissement-1].nom}")
                 Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
-                achat = True
-            print()
-            self.achat_monument(tour,achat,double)
+                print()
+                self.achat_monument(tour,achat,double)
+                
             
             
     def achat_monument(self,tour,achat,double):
@@ -631,6 +637,7 @@ class Plateau:
                 Affichage().affirmation("Vous ne pouvez acheter aucun monument.")
                 print()
                 self.achat_etablissment(tour,double)
+                return
             else:
                 Affichage().affirmation("Voici les monuments que vous pouvez acheter :")
                 Affichage().affirmation("   Numero 0 : Revenir à l'achat d'établissement")
@@ -639,7 +646,8 @@ class Plateau:
             numero_monument= Affichage().question_choix("Quel monument voulez-vous acheter ? Dites son numéro.", 0, nombre_monuments_achetables)
             if numero_monument == 0 :
                 print()
-                self.achat_etablissment(tour,double)                
+                self.achat_etablissment(tour,double) 
+                return
             tour.acheter_monuments(monuments_achetables[numero_monument-1])
             Affichage().affirmation(f"Vous avez acheté {monuments_achetables[numero_monument-1].nom}")
             Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
