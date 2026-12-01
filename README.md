@@ -605,7 +605,7 @@ class Plateau:
                 for i in range (nombre_monuments_achetables):
                     print(f"   Numéro {i+1}: {monuments_achetables[i].nom} pour {monuments_achetables[i].cout} pièces")
             numero_monument= -64
-            while not (0<= numero_monument <= nombre_monuments_achetables):
+            while not (1<= numero_monument <= nombre_monuments_achetables):
                        reponse_m = input("Quel monument voulez-vous acheter ? Dites son numéro.")
                        if reponse_m.isdigit():
                            numero_monument = int(reponse_m) ### vérifier qu'il fait partie de la liste
