@@ -93,6 +93,10 @@ class Affichage:
             if not (a<= R <=b):
                 print("Ce n'est pas une réponse proposé, essayez encore")
 
+    def aff_echange(self, proprietaire, proprio_etab, autre, autre_etab):
+        print(f"{proprietaire} échange {proprio_etab} contre {autre_etab} de {autre}")
+        print()
+
 class Joueur:
     def __init__(self,nom:str,IA:bool):
         self._nom:str=nom
