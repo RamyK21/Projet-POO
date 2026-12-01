@@ -415,7 +415,6 @@ class Chaine_de_Television(Etablissement):
 
 class OrdreJoueurs:
     def __init__(self,joueurs):
-        print(joueurs)
         if not 2<= len(joueurs)<=4:
             raise ValueError("Il faut entre 2 et 4 joueurs")
         self._joueurs:list[str]=joueurs
@@ -558,8 +557,23 @@ class Plateau:
         print("-" * 40)
         print(f"Vous avez {tour.argent} pièces.")
         print()
-        self.achat_etablissment(tour,double)
-
+        self.affichage_cartes(tour, double)
+    
+    def affichage_cartes(self,tour,double):
+        print("Vos établissements")
+        for etab , qte in tour.list_etablissements_acquis.values():
+            E = etab.nom
+            print(f"Exemplaire :{qte}  Nom: {E}")
+        print()
+        if len(tour.list_monuments_acquis) == 0 :
+            print("Vous ne possédez pas de monument")
+        else :
+            print("Vos monuments")
+            for j in range(len(tour.list_monuments_acquis)):
+                print(f"{tour.list_monuments_acquis[j].nom}")
+        print()
+        self.achat_etablissment(tour, double)
+            
     def achat_etablissment(self,tour,double):
         etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
         nombre_etablissements_achetables=len(etablissements_achetables)
