@@ -753,7 +753,7 @@ class Plateau:
             
     def achat_monument(self,tour,achat,double):
         if achat==False:
-            monuments_achetables=self.monuments_achetables(tour) ### créer la fonction qui renvoie les monuments pouvant être achetés
+            monuments_achetables=self.monuments_achetables(tour) 
             nombre_monuments_achetables=len(monuments_achetables)
             if nombre_monuments_achetables==0:
                 Affichage().affirmation("Vous ne pouvez acheter aucun monument.")
@@ -775,7 +775,7 @@ class Plateau:
             Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
         Affichage().aff_espace("=")
 
-        ### si le joueur possède le parc d'attractions et a fait un double, on remet son nom au début de la liste des tours
+        """Si le joueur possède le parc d'attractions et a fait un double, on le fait rejouer."""
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Parc d'attraction" and double==True:
                 self.jouer_action(tour)
