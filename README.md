@@ -666,7 +666,7 @@ class Plateau:
         self.achat_etablissment(tour, double)
     
     def achat_etablissment_ia(self,tour,double):
-        etab = self.etablissement_achetables(tour)
+        etab = self.etablissements_achetables(tour)
         if len(etab) == 0:
             for monument in tour.list_monuments_acquis:
                 if monument.nom=="Parc d'attraction" and double==True:
@@ -674,13 +674,17 @@ class Plateau:
                     return
         else:
             if tour.difficulte == "Facile":
-                tour.acheter(etab[1])
+                tour.acheter(etab[0],self)
+                Affichage().affirmation(f"Vous avez acheté {etab[1].nom}")
+                Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True:
                         self.jouer_action(tour)
                         return
             elif tour.difficulte == "Normal":
-                tour.acheter(etab[len(etab)-1])
+                tour.acheter(etab[len(etab)-1],self)
+                Affichage().affirmation(f"Vous avez acheté {etab[len(etab)-1].nom}")
+                Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True:
                         self.jouer_action(tour)
@@ -689,7 +693,7 @@ class Plateau:
     def achat_monument_ia(self,tour,double):
         monu = self.monuments_achetables(tour)
         if tour.difficulte == "Facile":
-            tour.acheter_monuments(monu[1])
+            tour.acheter_monuments(monu[0])
             for monument in tour.list_monuments_acquis:
                 if monument.nom=="Parc d'attraction" and double==True:
                     self.jouer_action(tour)
