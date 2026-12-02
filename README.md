@@ -570,6 +570,7 @@ class Plateau:
         return False
 
     def demarrer_jeu(self):
+        """Lance le jeu !"""
         self.ajouter_joueur()
         list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
         ordre=list_des_joueurs.determiner_ordre()
@@ -589,6 +590,7 @@ class Plateau:
 
 
     def etablissements_effet(self,joueur,lancer_de):
+        """Renvoie la liste des établissements dont l'effet est activé en fonction du lancer de dés."""
         list_effets=[]
         for etablissement in joueur.list_etablissements_acquis:
             if etablissement[0].valeur==lancer_de:
