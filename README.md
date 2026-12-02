@@ -116,8 +116,22 @@ class Affichage:
     def choix_monuments(self,n,nom,cout):
         print(f"   Numéro {n}: {nom} pour {cout} pièces")
         
+    def demander_nom (self,question):
+        nom = input(question)
+        return(f"{nom}")
+    
+    def choix_ia(self):
+        print("   Numéro 1: Facile")
+        print("   Numéro 2: Normal")
+        d = self.question_choix("Quelle difficulté voulez vous pour le bot? Dites son numéro.", 1, 2)
+        if d == 1 :
+            d = "Facile"
+        elif d == 2:
+            d = "Normal"
+        return d
+        
 class Joueur:
-    def __init__(self,nom:str,IA:bool):
+    def __init__(self,nom:str,IA:bool,difficulte : str):
         self._nom:str=nom
         self._argent:int=1000
         self._list_monuments_acquis:list=[]
@@ -480,13 +494,35 @@ class Plateau:
     def list_joueurs(self):
         return self._list_joueur
 
-    def ajouter_joueur(self,nom:str,IA:bool):
-        for joueur in self._list_joueur:
-            if joueur.nom == nom:
-                raise ValueError("Ce nom est déjà utilisé.")
-        self._list_joueur.append(Joueur(nom,IA))
-
-
+    def ajouter_joueur(self):
+        Affichage().aff_espace("=")
+        n = Affichage().question_choix("Combien de joueur dans la partie. ", 1, 4)
+        for i in range (n):
+            nom = Affichage().demander_nom("Comment vous appelez vous ?  ")
+            IA  = False
+            print(nom)
+            for joueur in self._list_joueur:
+                    while not joueur.nom != nom:
+                        Affichage().affirmation("Le nom est déjà pris")
+                        nom = Affichage().demander_nom("Comment vous appelez vous ?")
+            self._list_joueur.append(Joueur(nom,IA,"rien"))
+        if n == 1 :
+            n_ia = Affichage().question_choix("Combien d'IA voulez vous affrontez?", 1, 3)
+            for i in range(n_ia):
+                difficulte = Affichage().choix_ia()
+                IA = True
+                nom_ia = f"IA_{i}_{difficulte}"
+                self._list_joueur.append(Joueur(nom_ia,IA,difficulte))
+        elif 1 < n < 4 :
+            C = Affichage().question_Y_N("Voulez vous ajouter un IA? (Y or N)")
+            if C == "Y":
+                n_ia = Affichage().question_choix("Combien d'IA voulez vous affrontez?", 1, 4-n)
+                for i in range(n_ia):
+                    difficulte = Affichage().choix_ia()
+                    IA = True
+                    nom_ia = f"IA_{i+1}_{difficulte}"
+                    self._list_joueur.append(Joueur(nom_ia,IA,difficulte))
+                    
     def ajouter_monument(self,monument):
         self._list_monuments.append(monument)
 
@@ -499,6 +535,11 @@ class Plateau:
             raise ValueError(f"{nom} n'est pas dans le jeu ")
         else :
             return (self._catalogue[nom][0])
+        
+    def ini_debut_partie(self):
+        for joueur in Jeu.list_joueurs():
+            joueur.ajouter_etablissement(champs_de_ble)
+            joueur.ajouter_etablissement(boulangerie)
 
     def partie_terminee(self):
         for joueur in self._list_joueur:
@@ -506,17 +547,21 @@ class Plateau:
                 return True
         return False
 
-    def demarrer_jeu(self,list_ordre):
-        tour=list_ordre[0]
+    def demarrer_jeu(self):
+        self.ajouter_joueur()
+        list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
+        ordre=list_des_joueurs.determiner_ordre()
+        self.ini_debut_partie()
+        tour=ordre[0]
         indice=0
         while not self.partie_terminee():
             self.jouer_action(tour)
-            if indice==len(list_ordre)-1:
+            if indice==len(ordre)-1:
                 indice=0
             else:
                 indice=indice+1
-            tour=list_ordre[indice]
-        for joueur in list_ordre:
+            tour=ordre[indice]
+        for joueur in ordre:
             if len(joueur.list_monuments_acquis)==4:
                 Affichage().affirmation(f"C'est {joueur.nom} qui a gagné la partie !")
 
@@ -663,11 +708,11 @@ class Plateau:
 
 
 Jeu=Plateau()
-Jeu.ajouter_joueur("Sacha",False)
-Jeu.ajouter_joueur("Ramy",False)
-Jeu.ajouter_joueur("Swen",False)
-list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
-ordre=list_des_joueurs.determiner_ordre()
+#Jeu.ajouter_joueur("Sacha",False)
+#Jeu.ajouter_joueur("Ramy",False)
+#Jeu.ajouter_joueur("Swen",False)
+#list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
+#ordre=list_des_joueurs.determiner_ordre()
 les_des=De()
 
 champs_de_ble=Champs_de_ble()
@@ -713,31 +758,6 @@ Jeu.ajouter_monument(centre_commercial)
 Jeu.ajouter_monument(parc_dattraction)
 Jeu.ajouter_monument(tour_radio)
 
-for joueur in Jeu.list_joueurs():
-    joueur.ajouter_etablissement(champs_de_ble)
-    joueur.ajouter_etablissement(boulangerie)
 
 
-
-Jeu.demarrer_jeu(ordre)
-
-
-
-    def ajouter_joueur(self):
-        n = Affichage().question_choix("Combien de joueur dans la partie", 1, 4)
-        for i in range (n):
-            nom = Affichage().demander_nom("Comment vous appelez vous ?")
-            IA  = False
-            print(nom)
-            for joueur in self._list_joueur:
-                    while not joueur.nom != nom:
-                        Affichage().affirmation("Le nom est déjà pris")
-                        nom = Affichage().demander_nom("Comment vous appelez vous ?")
-            self._list_joueur.append(Joueur(nom,IA,"rien"))
-        if n == 1 :
-            n_ia = Affichage().question_choix("Combien d'IA voulez vous affrontez?", 1, 3)
-            for i in range(n_ia):
-                difficulte = Affichage().choix_ia()
-                IA = True
-                nom_ia = f"IA_{i+1}_{difficulte}"
-                self.list_joueurs.append(Joueur(nom_ia,IA,difficulte))
+Jeu.demarrer_jeu()
