@@ -598,17 +598,20 @@ class Plateau:
         nombre_des=1
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Gare":
-                nombre_des= 1
-                choix = Affichage().question_Y_N("Voulez vous lancer 2 dés? (Y or N)")
+                choix = "N"
                 if tour.IA == True:
                     if tour.difficulte == "Facile":                      
                         x = 0 if random.random() < 3/4 else 1
                         if x == 0:
                             choix = "Y"
+                            print(choix)
                     if tour.difficulte == "Normal":                      
                         x = 0 if random.random() < 1/4 else 1
                         if x == 0:
                             choix = "Y"
+                            print(choix)
+                else :
+                    choix = Affichage().question_Y_N("Voulez vous lancer 2 dés? (Y or N)")
                 if choix == "Y":
                     nombre_des = 2
                    
