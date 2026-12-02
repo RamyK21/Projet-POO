@@ -138,6 +138,7 @@ class Joueur:
         self._list_etablissements_acquis:list={}  #rajouter deux établissements de base
         self._nombre_dés:int=1
         self._IA:bool=IA
+        self._difficulte = difficulte
 
 
     @property
@@ -148,7 +149,14 @@ class Joueur:
     @property
     def argent(self):
         return(self._argent)
-
+    
+    @property 
+    def IA(self):
+        return(self._IA)
+    
+    @property 
+    def difficulte(self):
+        return(self._difficulte)
 
     def gagnant(self): #renvoie True si le joueur a gagné la partie, False sinon
         return len(self._list_monuments_acquis)==4
@@ -592,6 +600,15 @@ class Plateau:
             if monument.nom=="Gare":
                 nombre_des= 1
                 choix = Affichage().question_Y_N("Voulez vous lancer 2 dés? (Y or N)")
+                if tour.IA == True:
+                    if tour.difficulte == "Facile":                      
+                        x = 0 if random.random() < 3/4 else 1
+                        if x == 0:
+                            choix = "Y"
+                    if tour.difficulte == "Normal":                      
+                        x = 0 if random.random() < 1/4 else 1
+                        if x == 0:
+                            choix = "Y"
                 if choix == "Y":
                     nombre_des = 2
                    
@@ -637,8 +654,50 @@ class Plateau:
             for j in range(len(tour.list_monuments_acquis)):
                 Affichage().affirmation(f"{tour.list_monuments_acquis[j].nom}")
         print()
+        if len(self.monuments_achetables(tour)) > 0 and tour.IA == True:
+            self.achat_monument_ia(tour,double)        
+            return
+        elif tour.IA == True :
+            self.achat_etablissment_ia(tour, double)
+            return
         self.achat_etablissment(tour, double)
-            
+    
+    def achat_etablissment_ia(self,tour,double):
+        etab = self.etablissement_achetables(tour)
+        if len(etab) == 0:
+            for monument in tour.list_monuments_acquis:
+                if monument.nom=="Parc d'attraction" and double==True:
+                    self.jouer_action(tour)
+                    return
+        else:
+            if tour.difficulte == "Facile":
+                tour.acheter(etab[1])
+                for monument in tour.list_monuments_acquis:
+                    if monument.nom=="Parc d'attraction" and double==True:
+                        self.jouer_action(tour)
+                        return
+            elif tour.difficulte == "Normal":
+                tour.acheter(etab[len(etab)-1])
+                for monument in tour.list_monuments_acquis:
+                    if monument.nom=="Parc d'attraction" and double==True:
+                        self.jouer_action(tour)
+                        return
+    
+    def achat_monument_ia(self,tour,double):
+        monu = self.monuments_achetables(tour)
+        if tour.difficulte == "Facile":
+            tour.acheter_monuments(monu[1])
+            for monument in tour.list_monuments_acquis:
+                if monument.nom=="Parc d'attraction" and double==True:
+                    self.jouer_action(tour)
+                    return
+        elif tour.difficulte == "Normal":
+            tour.acheter_monuments(monu[len(monu)-1])
+            for monument in tour.list_monuments_acquis:
+                if monument.nom=="Parc d'attraction" and double==True:
+                    self.jouer_action(tour)
+                    return
+                
     def achat_etablissment(self,tour,double):
         achat = True
         etablissements_achetables=self.etablissements_achetables(tour) ### créer la fonction qui renvoie les établissement pouvant être achetés
@@ -708,11 +767,6 @@ class Plateau:
 
 
 Jeu=Plateau()
-#Jeu.ajouter_joueur("Sacha",False)
-#Jeu.ajouter_joueur("Ramy",False)
-#Jeu.ajouter_joueur("Swen",False)
-#list_des_joueurs=OrdreJoueurs(Jeu.list_joueurs())
-#ordre=list_des_joueurs.determiner_ordre()
 les_des=De()
 
 champs_de_ble=Champs_de_ble()
