@@ -326,7 +326,10 @@ class Etablissement:
         elif self._couleur == "violet" and proprietaire is joueur_actif :
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de :
-                     self.activer_violet(proprietaire,plateau)
+                     if proprietaire.IA:
+                        self.activer_violet_bot(proprietaire,plateau)
+                     else:
+                        self.activer_violet(proprietaire,plateau)
 
     def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'): 
         pass
@@ -715,7 +718,10 @@ class Plateau:
         relancer="N"
         for monument in tour.list_monuments_acquis:
             if monument.nom=="Tour radio":
-                relancer= Affichage().question_Y_N("Voulez-vous relancer les dés ? (Y or N)")
+                if tour.IA:
+                    relancer = "Y" if lancer_valeur <= 4 else "N"
+                else:
+                    relancer= Affichage().question_Y_N("Voulez-vous relancer les dés ? (Y or N)")
         if relancer=="Y":
             [lancer_valeur,double]=les_des.lancer(nombre_des, tour)
             Affichage().affirmation(f"Ton lancer de dés a fait {lancer_valeur}")
