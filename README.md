@@ -42,7 +42,7 @@ class Monuments:
       return self._cout
 
     def obtenu(self, joueur: 'Joueur'):
-    """Renvoie True si le monument a déjà été acheté par le joueur."""
+        """Renvoie True si le monument a déjà été acheté par le joueur."""
         if self._nom in joueur._list_monuments:
             return(True)
 
