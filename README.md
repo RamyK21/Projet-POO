@@ -514,6 +514,7 @@ class Plateau:
         return self._list_joueur
 
     def ajouter_joueur(self):
+        """Initialise la liste de tous les joueurs, IA ou vrais joueurs."""
         Affichage().aff_espace("=")
         n = Affichage().question_choix("Combien de joueur dans la partie ? ", 1, 4)
         for i in range (n):
@@ -556,11 +557,13 @@ class Plateau:
             return (self._catalogue[nom][0])
         
     def ini_debut_partie(self):
+        """Ajoute les établissements de base pour chaque joueur."""
         for joueur in Jeu.list_joueurs():
             joueur.ajouter_etablissement(champs_de_ble)
             joueur.ajouter_etablissement(boulangerie)
 
     def partie_terminee(self):
+        """Renvoie True si un joueur a gagné, False sinon."""
         for joueur in self._list_joueur:
             if joueur.gagnant():
                 return True
