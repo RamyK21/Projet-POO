@@ -502,6 +502,21 @@ class OrdreJoueurs:
         self._ordre= [joueur for joueur, _ in tries]
         return self._ordre
 
+    def tester(self) -> bool:
+        """Vérifie que l'ordre est valide (tous les joueurs présents et scores décroissants)."""
+        ordre = self.determiner_ordre()
+        assert len(ordre) == len(self._joueurs), "Nombre de joueurs incorrect dans l'ordre"
+        assert set(ordre) == set(self._joueurs), "Les joueurs ne correspondent pas"
+        assert len(set(ordre)) == len(ordre), "Des joueurs apparaissent en double"
+        scores_ordonnes = [self._scores[j] for j in ordre]
+        assert scores_ordonnes == sorted(scores_ordonnes, reverse=True), "L'ordre n'est pas décroissant"
+        print("Test OrdreJoueurs réussi :", [j.nom for j in ordre], scores_ordonnes)
+        return True
+    
+#ordrejoueur = OrdreJoueurs([Joueur("Alice", False, "rien"),Joueur("Bob", False, "Facile"),Joueur("Chloé", False, "rien")])
+#ordrejoueur.tester()
+    
+
 class Plateau:
     def __init__(self,ordre_joueurs: OrdreJoueurs |None=None):
         self._list_monuments=[]
