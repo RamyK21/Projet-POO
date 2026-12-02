@@ -6,7 +6,7 @@ import random
 from abc import ABC, abstractmethod
 
 class De:
-    def __init__(self, seed=None): #le hasard est différent à chaque lancer puisque seed=None
+    def __init__(self, seed=None):
         self._hasard= random.Random(seed)
         self._resultat = 0
 
@@ -504,7 +504,7 @@ class Plateau:
 
     def ajouter_joueur(self):
         Affichage().aff_espace("=")
-        n = Affichage().question_choix("Combien de joueur dans la partie. ", 1, 4)
+        n = Affichage().question_choix("Combien de joueur dans la partie ? ", 1, 4)
         for i in range (n):
             nom = Affichage().demander_nom("Comment vous appelez vous ?  ")
             IA  = False
@@ -515,16 +515,16 @@ class Plateau:
                         nom = Affichage().demander_nom("Comment vous appelez vous ?")
             self._list_joueur.append(Joueur(nom,IA,"rien"))
         if n == 1 :
-            n_ia = Affichage().question_choix("Combien d'IA voulez vous affrontez?", 1, 3)
+            n_ia = Affichage().question_choix("Combien d'IA voulez-vous affronter ?", 1, 3)
             for i in range(n_ia):
                 difficulte = Affichage().choix_ia()
                 IA = True
                 nom_ia = f"IA_{i}_{difficulte}"
                 self._list_joueur.append(Joueur(nom_ia,IA,difficulte))
         elif 1 < n < 4 :
-            C = Affichage().question_Y_N("Voulez vous ajouter un IA? (Y or N)")
+            C = Affichage().question_Y_N("Voulez-vous ajouter une IA ? (Y or N)")
             if C == "Y":
-                n_ia = Affichage().question_choix("Combien d'IA voulez vous affrontez?", 1, 4-n)
+                n_ia = Affichage().question_choix("Combien d'IA voulez-vous affronter ?", 1, 4-n)
                 for i in range(n_ia):
                     difficulte = Affichage().choix_ia()
                     IA = True
