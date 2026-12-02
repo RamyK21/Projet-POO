@@ -691,7 +691,7 @@ class Plateau:
         Affichage().affirmation(f"Au tour de : {tour.nom}")
         Affichage().aff_espace("-")
         nombre_des=1
-       for monument in tour.list_monuments_acquis:
+        for monument in tour.list_monuments_acquis:
             if monument.nom=="Gare":
                 choix = "N"
                 if tour.IA == True:
