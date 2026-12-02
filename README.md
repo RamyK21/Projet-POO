@@ -77,7 +77,7 @@ class Affichage:
         print()
         
     def aff_gain(self,nom,etab,argent):
-        print(f"l'établissement {etab} à rapporter à {nom} {argent} pièces")
+        print(f"L'établissement {etab} a rapporté à {nom} {argent} pièces")
         print()
     
     def question_Y_N(self,question):
@@ -85,7 +85,7 @@ class Affichage:
         while not (R == "Y" or R == "N"):
             R = input(question)
             if not (R == "Y" or R == "N"):
-                print("Ce n'est pas une réponse proposé, essayez encore")
+                print("Ce n'est pas une réponse proposée, essayez encore")
         print()
         return(R)
     
@@ -96,7 +96,7 @@ class Affichage:
             if reponse.isdigit():
                 R = int(reponse)
             if not (a<= R <=b):
-                print("Ce n'est pas une réponse proposé, essayez encore")
+                print("Ce n'est pas une réponse proposée, essayez encore")
         print()
         return(R)
     
