@@ -720,3 +720,24 @@ for joueur in Jeu.list_joueurs():
 
 
 Jeu.demarrer_jeu(ordre)
+
+
+
+    def ajouter_joueur(self):
+        n = Affichage().question_choix("Combien de joueur dans la partie", 1, 4)
+        for i in range (n):
+            nom = Affichage().demander_nom("Comment vous appelez vous ?")
+            IA  = False
+            print(nom)
+            for joueur in self._list_joueur:
+                    while not joueur.nom != nom:
+                        Affichage().affirmation("Le nom est déjà pris")
+                        nom = Affichage().demander_nom("Comment vous appelez vous ?")
+            self._list_joueur.append(Joueur(nom,IA,"rien"))
+        if n == 1 :
+            n_ia = Affichage().question_choix("Combien d'IA voulez vous affrontez?", 1, 3)
+            for i in range(n_ia):
+                difficulte = Affichage().choix_ia()
+                IA = True
+                nom_ia = f"IA_{i+1}_{difficulte}"
+                self.list_joueurs.append(Joueur(nom_ia,IA,difficulte))
