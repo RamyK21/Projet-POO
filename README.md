@@ -135,7 +135,7 @@ class Joueur:
         self._nom:str=nom
         self._argent:int=1000
         self._list_monuments_acquis:list=[]
-        self._list_etablissements_acquis:list={}  #rajouter deux établissements de base
+        self._list_etablissements_acquis:list={} 
         self._nombre_dés:int=1
         self._IA:bool=IA
         self._difficulte = difficulte
