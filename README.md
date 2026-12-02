@@ -788,12 +788,16 @@ class Plateau:
         monu = self.monuments_achetables(tour)
         if tour.difficulte == "Facile":
             tour.acheter_monuments(monu[0])
+            Affichage().affirmation(f"Vous avez acheté {monu[0].nom}")
+            Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
             for monument in tour.list_monuments_acquis:
                 if monument.nom=="Parc d'attraction" and double==True:
                     self.jouer_action(tour)
                     return
         elif tour.difficulte == "Normal":
             tour.acheter_monuments(monu[len(monu)-1])
+            Affichage().affirmation(f"Vous avez acheté {monu[len(monu)-1].nom}")
+            Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
             for monument in tour.list_monuments_acquis:
                 if monument.nom=="Parc d'attraction" and double==True:
                     self.jouer_action(tour)
