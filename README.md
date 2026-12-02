@@ -15,7 +15,7 @@ class De:
         return self._resultat
 
     def lancer(self, nombre_des, joueur : 'Joueur'):
-        """Lance 1 ou 2 dés à 6 faces et renvoie la liste des résultats."""
+        """Lance 1 ou 2 dés à 6 faces et renvoie la liste des résultats et si on a fait un double."""
         self._resultat = 0
         self._Tour_bonus = False
         if nombre_des not in (1, 2):
@@ -42,6 +42,7 @@ class Monuments:
       return self._cout
 
     def obtenu(self, joueur: 'Joueur'):
+    """Renvoie True si le monument a déjà été acheté par le joueur."""
         if self._nom in joueur._list_monuments:
             return(True)
 
@@ -158,7 +159,8 @@ class Joueur:
     def difficulte(self):
         return(self._difficulte)
 
-    def gagnant(self): #renvoie True si le joueur a gagné la partie, False sinon
+    def gagnant(self): 
+        """Renvoie True si le joueur a gagné la partie, c'est à dire si il a les 4 monuments, False sinon."""
         return len(self._list_monuments_acquis)==4
 
     @property
@@ -170,18 +172,21 @@ class Joueur:
         return self._list_etablissements_acquis
 
     def possede_monuments(self, monuments :Monuments ):
+        """Renvoie True si le joueur possède le monument en question, False sinon."""
         for m in self.list_monuments_acquis :
             if m == monuments :
                 return True
         return False
     
     def ajouter_etablissement (self , etab : 'Etablissement'):
+        """Ajoute un établissement à la liste des établissements du joueur."""
         if etab.nom in self._list_etablissements_acquis :
             self._list_etablissements_acquis[etab.nom][1]+=1
         else :
             self._list_etablissements_acquis[etab.nom] = [etab, 1]
 
     def retire_etablissement (self, nom :str ):
+        """Retire un établissement de la liste des établissements du joueur. (utile pour le Centre d'affaires)"""
         etab , qte = self.list_etablissements_acquis[nom]
         if qte == 1 :
             del self._list_etablissements_acquis[nom]
@@ -189,6 +194,8 @@ class Joueur:
             self._list_etablissements_acquis[nom][1] -= 1
    
     def compte_categ (self , categorie : str):
+        """Donne le nombre d'établissements d'une certaine catégorie dans la liste des établissements du joueur. 
+        (utile pour la Fromagerie et la Fabrique de meubles)"""
         n = 0
         for etab , qte in self.list_etablissements_acquis.values() :
             if etab.categorie == categorie :
@@ -196,6 +203,7 @@ class Joueur:
         return n
 
     def etablissement_echangeable (self):
+        """Renvoie la liste des établissements échangeables, donc tous les établissements sauf les violets."""
         etab_dispo = []
         for etab , qte in self._list_etablissements_acquis.values() :
             if etab.couleur != "violet" :
@@ -203,6 +211,7 @@ class Joueur:
         return (etab_dispo)
 
     def acheter (self, etab : 'Etablissement' , plateau : 'Plateau'):
+        """Achète un établissement puis l'ajoute à la liste des établissements du joueur."""
         if self._argent < etab.cout :
             print("Pas assez d'argent")
         elif etab.nombre_ex==0:
@@ -215,6 +224,7 @@ class Joueur:
             self.ajouter_etablissement(etab)
 
     def acheter_monuments(self, monuments: Monuments):
+        """Achète un monument puis l'ajoute à la liste des monuments du joueur."""      
         if self.possede_monuments(monuments) :
             print(f"Vous possedez déjà {monuments.nom}")
         if self._argent < monuments._cout :
@@ -289,6 +299,7 @@ class Etablissement:
 
 
     def activer(self, proprietaire: Joueur, joueur_actif: Joueur, plateau: "Plateau", resultat_de: int):
+        """Active l'effet d'un établissement, en fonction de sa couleur, de son propriétaire et du joueur en cours."""
         if self._couleur == "vert" and proprietaire is joueur_actif:
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de:
@@ -317,7 +328,7 @@ class Etablissement:
                 if self._valeur[i] == resultat_de :
                      self.activer_violet(proprietaire,plateau)
 
-    def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'): #abstract method ?
+    def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'): 
         pass
 
 class Champs_de_ble(Etablissement):
@@ -808,6 +819,7 @@ Jeu.ajouter_etablissement(marche_de_fruits_et_legumes)
 Jeu.ajouter_etablissement(centre_d_affaires)
 Jeu.ajouter_etablissement(stade)
 Jeu.ajouter_etablissement(chaine_de_Television)
+
 
 gare=Gare()
 centre_commercial=Centre_commercial()
