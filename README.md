@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Wed Dec  2 21:34:43 2026
-
-@author: Swen
-"""
 
 ##Projet POO
 
