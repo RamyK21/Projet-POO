@@ -427,7 +427,7 @@ class Centre_d_affaires(Etablissement):
                 Liste_j[autre.nom]=[Liste]
                 Affichage().aff_choix( n, Liste_j)
         N = Affichage().question_choix("Dites son numéro.", 1, len(autre_echange)) 
-        J = plateau.list_joueurs()[N-1]
+        J = autre_l[N-1]
         for j in range (len(J.etablissement_echangeable())):
             Affichage().aff_choix(j+1, J.etablissement_echangeable()[j].nom)
         E = Affichage().question_choix("Quel établissement voulez-vous prendre ? Dites son numéro.", 1, len(J.etablissement_echangeable()))
@@ -441,11 +441,45 @@ class Centre_d_affaires(Etablissement):
         autre_joueur.ajouter_etablissement(mon_etablissement)
         Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom, autre_joueur.nom, autre_etablissement.nom)
 
+    def activer_violet_bot(self, proprietaire : "Joueur",plateau: 'Plateau'):
+        mes_etablissements = proprietaire.etablissement_echangeable()
+        autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and  len(j.etablissement_echangeable())>0]
+        if len(mes_etablissements) == 0 :
+            Affichage().affirmation("Vous n'avez pas de cartes échangeable")
+            return
+        elif len(autre_l) == 0 :
+            Affichage().affirmation("Il n'y a pas de cartes échangeable")
+            return
+        R = random.randint(0, len(mes_etablissements)-1)
+        x = random.randint(0, len(autre_l)-1)
+        autre = autre_l[x]
+        N = x
+        autre_echangeable = autre.etablissement_echangeable()
+        E = random.randint(0, len(autre_echangeable)-1)
+        mon_etablissement = mes_etablissements[R]
+        autre_joueur = autre_l[N]
+        autre_carte = autre_joueur.etablissement_echangeable()
+        autre_etablissement = autre_carte[E]
+        proprietaire.retire_etablissement(mon_etablissement.nom)
+        autre_joueur.retire_etablissement(autre_etablissement.nom)
+        proprietaire.ajouter_etablissement(autre_etablissement)
+        autre_joueur.ajouter_etablissement(mon_etablissement)
+        Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom, autre_joueur.nom, autre_etablissement.nom)
+
 class Stade(Etablissement):
     def __init__(self):
         super().__init__("Stade",6,[6],"violet","ville",2,4)
     
     def activer_violet(self, proprietaire, plateau):
+        for autre in plateau.list_joueurs(): 
+            if autre is not proprietaire:
+                montant = autre.payer_limite(self._rapport)
+                proprietaire.paie(montant)
+                Affichage().aff_payerl(autre.nom,montant,proprietaire.nom,self.nom)
+                Affichage().aff_compte(autre.nom,autre.argent)
+        Affichage().aff_compte(proprietaire.nom, proprietaire.argent)
+   
+    def activer_violet_bot(self, proprietaire, plateau):
         for autre in plateau.list_joueurs(): 
             if autre is not proprietaire:
                 montant = autre.payer_limite(self._rapport)
@@ -468,6 +502,28 @@ class Chaine_de_Television(Etablissement):
         proprietaire.paie(montant)
         Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
 
+    def activer_violet_bot(self, proprietaire, plateau):
+        autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire]
+        if proprietaire.difficulte == "Facile":
+            L = []
+            for autre in autre_l:
+                arg = autre.argent
+                L.append(arg)
+            ind = np.argmin(L)    
+            autre = autre_l[ind]
+            montant = autre.payer_limite(self._rapport)
+            proprietaire.paie(montant)
+            Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
+        if proprietaire.difficulte == "Normal":
+            L = []
+            for autre in autre_l:
+                arg = autre.argent
+                L.append(arg)
+            ind = np.argmax(L)    
+            autre = autre_l[ind]
+            montant = autre.payer_limite(self._rapport)
+            proprietaire.paie(montant)
+            Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
 
 class OrdreJoueurs:
     def __init__(self,joueurs):
@@ -614,8 +670,16 @@ class Plateau:
 
     def etablissements_achetables(self, joueur) -> list:
         """Retourne les établissements que le joueur peut payer."""
-        return [carte for carte in self._list_etablissements if (carte.cout <= joueur.argent and carte.nombre_ex!=0)]
-
+        L = []
+        for carte in self._list_etablissements:
+            e=0
+            if carte.cout <= joueur.argent and carte.nombre_ex!=0:
+                for etab  in joueur.list_etablissements_acquis:
+                    if carte.couleur == "violet" and carte.nom == etab:
+                        e+=1
+                if e == 0:
+                    L.append(carte)
+        return L
 
     def monuments_achetables(self, joueur) -> list:
         """Retourne les monuments que le joueur peut payer."""
@@ -706,15 +770,16 @@ class Plateau:
         else:
             if tour.difficulte == "Facile":
                 tour.acheter(etab[0],self)
-                Affichage().affirmation(f"Vous avez acheté {etab[1].nom}")
+                Affichage().affirmation(f"Vous avez acheté {etab[0].nom}")
                 Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True:
                         self.jouer_action(tour)
                         return
             elif tour.difficulte == "Normal":
-                tour.acheter(etab[len(etab)-1],self)
-                Affichage().affirmation(f"Vous avez acheté {etab[len(etab)-1].nom}")
+                x = random.randint(0,len(etab)-1)
+                tour.acheter(etab[x],self)
+                Affichage().affirmation(f"Vous avez acheté {etab[x].nom}")
                 Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True:
