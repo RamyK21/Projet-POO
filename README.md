@@ -219,36 +219,20 @@ class Joueur:
 
     def acheter (self, etab : 'Etablissement' , plateau : 'Plateau'):
         """Achète un établissement puis l'ajoute à la liste des établissements du joueur."""
-        if self._argent < etab.cout :
-            print("Pas assez d'argent")
-        elif etab.nombre_ex==0:
-            raise ValueError("Cet établissement n'est plus disponible")
-        elif etab._couleur == "violet" and etab.nom in self._list_etablissements_acquis:
-            print("Vous ne pouvez avoir qu'un exemplaire")
-        else:
-            self.payer(etab._cout)
-            etab.nbr_ex(etab.nombre_ex-1)
-            self.ajouter_etablissement(etab)
+        self.payer(etab._cout)
+        etab.nbr_ex(etab.nombre_ex-1)
+        self.ajouter_etablissement(etab)
 
     def acheter_monuments(self, monuments: Monuments):
         """Achète un monument puis l'ajoute à la liste des monuments du joueur."""      
-        if self.possede_monuments(monuments) :
-            print(f"Vous possedez déjà {monuments.nom}")
-            return
-        if self._argent < monuments._cout :
-            print("Vous n'avez pas assez d'argent")
-        else :
-            self.payer(monuments.cout)
-            self.list_monuments_acquis.append(monuments)
+        self.payer(monuments.cout)
+        self.list_monuments_acquis.append(monuments)
 
     def paie (self,montant : int):
         self._argent += montant
 
     def payer (self, montant : int) :
-        if self._argent < montant :
-            print("pas assez d'argent")
-        else :
-            self._argent -= montant
+        self._argent -= montant
 
     def payer_limite(self, montant : int) :
         pay_max = min(self._argent, montant)
