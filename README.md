@@ -594,7 +594,7 @@ class Plateau:
     def ajouter_joueur(self):
         """Initialise la liste de tous les joueurs, IA ou vrais joueurs."""
         Affichage().aff_espace("=")
-        n = Affichage().question_choix("Combien de joueur dans la partie ? ", 1, 4)
+        n = Affichage().question_choix("Combien de joueur dans la partie ? (1 à 4) ", 1, 4)
         for i in range (n):
             nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
             IA  = False
