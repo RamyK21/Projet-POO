@@ -59,6 +59,18 @@ class Monuments:
         """Renvoie True si le monument a déjà été acheté par le joueur."""
         if self._nom in joueur._list_monuments:
             return(True)
+    
+    def tester(self):
+        """Teste la classe Monuments et ses sous-classes."""
+        gare = Gare()
+        cc = Centre_commercial()
+        parc = Parc_dattraction()
+        tour = Tour_radio()
+        assert (gare.nom, gare.cout) == ("Gare", 4)
+        assert (cc.nom, cc.cout) == ("Centre commercial", 10)
+        assert (parc.nom, parc.cout) == ("Parc d'attraction", 16)
+        assert (tour.nom, tour.cout) == ("Tour radio", 22)
+        print("Test Monuments réussi")
 
 class Gare (Monuments):
     def __init__(self):
