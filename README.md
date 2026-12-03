@@ -1,3 +1,10 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Dec  3 13:59:44 2026
+
+@author: longu
+"""
+
 
 ##Projet POO
 
@@ -6,6 +13,7 @@ import random
 from abc import ABC, abstractmethod
 import time
 from unittest.mock import patch
+from colorama import Fore, Style, init
 
 class De:
     def __init__(self, seed=None):
@@ -89,7 +97,7 @@ class Tour_radio (Monuments):
         super().__init__("Tour radio",22)
 
 class Affichage:
-    Delai = 0
+    Delai = 0.5
     
     def pause(self):
         time.sleep(Affichage.Delai)
@@ -99,7 +107,7 @@ class Affichage:
         self.pause()
     
     def aff_compte(self,nom,argent):
-        print (f"{nom} argent : {argent}")
+        print (f"{nom}",Fore.YELLOW + "argent",f" : {argent}")
         print()
         self.pause()
         
@@ -109,7 +117,7 @@ class Affichage:
         self.pause()
         
     def aff_gain(self,nom,etab,argent):
-        print(f"L'établissement {etab} a rapporté à {nom} {argent} pièces")
+        print(f"L'établissement {etab} a rapporté à {nom} {argent}" ,Fore.YELLOW + "pièces")
         print()
         self.pause()
     
@@ -133,7 +141,7 @@ class Affichage:
         print()
         return(R)
     
-    def aff_echange(self, proprietaire, proprio_etab, autre, autre_etab):
+    def aff_echange(self, proprietaire, proprio_etab, autre, autre_etab,couleur):
         print(f"{proprietaire} échange {proprio_etab} contre {autre_etab} de {autre}")
         print()
         self.pause()
@@ -144,11 +152,18 @@ class Affichage:
     def aff_espace(self,symbole):
         print('\n' + symbole * 40)
     
-    def choix_etab(self,n,nom_etab,cout,nombre_ex):
-        print(f"   Numéro {n}: {nom_etab} pour {cout} pièces il en reste {nombre_ex}")
-        
+    def choix_etab(self,n,nom_etab,cout,nombre_ex,couleur):
+        if couleur == "vert":
+            print(f"   Numéro {n}:", Fore.GREEN + Style.BRIGHT + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
+        if couleur == "bleu":
+            print(f"   Numéro {n}:", Fore.BLUE + Style.BRIGHT + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
+        if couleur == "rouge":
+            print(f"   Numéro {n}:", Fore.RED + Style.BRIGHT + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
+        if couleur == "violet":
+            print(f"   Numéro {n}:", Fore.MAGENTA  + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
+            
     def choix_monuments(self,n,nom,cout):
-        print(f"   Numéro {n}: {nom} pour {cout} pièces")
+        print(f"   Numéro {n}: {nom} pour {cout}",Fore.YELLOW +"pièces")
         
     def demander_nom (self,question):
         nom = input(question)
@@ -163,7 +178,10 @@ class Affichage:
         elif d == 2:
             d = "Normal"
         return d
- 
+    
+    def aff_argent(self,nom,argent):
+        print(f"{nom} possède {argent}", Fore.YELLOW + "pièces")
+        
     def tester(self):
         """Teste la classe Affichage avec des entrées simulées."""
         ancien_delai = Affichage.Delai
@@ -845,7 +863,7 @@ class Plateau:
                 etablissement.activer(tour, tour, self, lancer_valeur)
         
         Affichage().aff_espace("-")
-        Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
+        Affichage().aff_argent(tour.nom,tour.argent)
         print()
         self.affichage_cartes(tour, double)
     
@@ -880,7 +898,7 @@ class Plateau:
             if tour.difficulte == "Facile":
                 tour.acheter(etab[len(etab)-1],self)
                 Affichage().affirmation(f"Vous avez acheté {etab[len(etab)-1].nom}")
-                Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
+                Affichage().aff_argent(tour.nom,tour.argent)
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
                         self.jouer_action(tour)
@@ -889,7 +907,7 @@ class Plateau:
                 x = random.randint(0,len(etab)-1)
                 tour.acheter(etab[x],self)
                 Affichage().affirmation(f"Vous avez acheté {etab[x].nom}")
-                Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
+                Affichage().aff_argent(tour.nom,tour.argent)
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
                         self.jouer_action(tour)
@@ -900,7 +918,7 @@ class Plateau:
         if tour.difficulte == "Facile":
             tour.acheter_monuments(monu[0])
             Affichage().affirmation(f"Vous avez acheté {monu[0].nom}")
-            Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
+            Affichage().aff_argent(tour.nom,tour.argent)
             for monument in tour.list_monuments_acquis:
                 if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
                     self.jouer_action(tour)
@@ -908,7 +926,7 @@ class Plateau:
         elif tour.difficulte == "Normal":
             tour.acheter_monuments(monu[len(monu)-1])
             Affichage().affirmation(f"Vous avez acheté {monu[len(monu)-1].nom}")
-            Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
+            Affichage().aff_argent(tour.nom,tour.argent)
             for monument in tour.list_monuments_acquis:
                 if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
                     self.jouer_action(tour)
@@ -927,9 +945,9 @@ class Plateau:
             self.achat_monument(tour, False, double, False)
         else:
             Affichage().affirmation("Voici les établissements que vous pouvez acheter :")
-            Affichage().affirmation("   Numéro 0 : Ne rien faire")
+            Affichage().affirmation("   Numéro 0: Ne rien faire")
             for i in range(nombre_etablissements_achetables):
-                Affichage().choix_etab(i + 1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex)
+                Affichage().choix_etab(i + 1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex,etablissements_achetables[i].couleur)
             numero_max = nombre_etablissements_achetables
             if monuments_dispo:
                 numero_max = nombre_etablissements_achetables + 1
@@ -951,7 +969,7 @@ class Plateau:
             else:
                 tour.acheter(etablissements_achetables[numero_etablissement - 1], self)
                 Affichage().affirmation(f"Vous avez acheté {etablissements_achetables[numero_etablissement - 1].nom}")
-                Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
+                Affichage().aff_argent(tour.nom,tour.argent)
                 print()
                 self.achat_monument(tour, achat, double)
 
@@ -966,7 +984,7 @@ class Plateau:
             else:
                 Affichage().affirmation("Voici les monuments que vous pouvez acheter :")
                 if retour:
-                    Affichage().affirmation("   Numero 0 : Revenir à l'achat d'établissement")
+                    Affichage().affirmation("   Numero 0: Revenir à l'achat d'établissement")
                 for i in range(nombre_monuments_achetables):
                     Affichage().choix_monuments(i + 1, monuments_achetables[i].nom, monuments_achetables[i].cout)
                 minimum = 0 if retour else 1
@@ -977,7 +995,7 @@ class Plateau:
                     return
                 tour.acheter_monuments(monuments_achetables[numero_monument - 1])
                 Affichage().affirmation(f"Vous avez acheté {monuments_achetables[numero_monument - 1].nom}")
-                Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
+                Affichage().aff_argent(tour.nom,tour.argent)
         Affichage().aff_espace("=")
 
         # Si le joueur possède le parc d'attractions et a fait un double, on le fait rejouer.
