@@ -164,7 +164,7 @@ class Affichage:
     def choix_ia(self):
         print("   Numéro 1: Facile")
         print("   Numéro 2: Normal")
-        d = self.question_choix("Quelle difficulté voulez vous pour le bot? Dites son numéro.", 1, 2)
+        d = self.question_choix("Quelle difficulté voulez-vous pour le bot? Dites son numéro.", 1, 2)
         if d == 1 :
             d = "Facile"
         elif d == 2:
