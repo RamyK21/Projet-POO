@@ -848,7 +848,7 @@ class Plateau:
             if joueur!=tour:
                 for etablissement , qte in list(joueur.list_etablissements_acquis.values()):
                     for i in range(qte) :
-                        etablissement.activer(joueur, tour, self, lancer_valeur) ### bizarre de mettre plateau et la valeur des dés
+                        etablissement.activer(joueur, tour, self, lancer_valeur) 
 
         for etablissement , qte in list(tour.list_etablissements_acquis.values()):
             for i in range(qte): 
