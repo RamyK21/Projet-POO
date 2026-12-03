@@ -533,12 +533,12 @@ class Centre_d_affaires(Etablissement):
         Affichage().affirmation("Vos établissments")
         for k in range(len(mes_etablissements)):
             Affichage().aff_choix(k + 1, mes_etablissements[k].nom)
-        P = Affichage().question_Y_N("Voulez vous échanger un établissement, (Y or N)")
+        P = Affichage().question_Y_N("Voulez-vous échanger un établissement, (Y or N)")
         if P == "N":
             return
         # Choix de sa carte, du joueur cible puis de la carte à récupérer
         R = Affichage().question_choix("Quel établissement voulez-vous échanger ? Dites son numéro.", 1, len(mes_etablissements))
-        Affichage().affirmation("Quel Joueur souhaitez vous voler")
+        Affichage().affirmation("Quel Joueur souhaitez-vous voler?")
         for k in range(len(autre_l)):
             noms = [e.nom for e in autre_l[k].etablissement_echangeable()]
             Affichage().aff_choix(k + 1, f"{autre_l[k].nom} {noms}")
