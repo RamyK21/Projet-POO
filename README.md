@@ -1,10 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Thu Dec  3 13:59:44 2026
-
-@author: longu
-"""
-
 
 ##Projet POO
 
