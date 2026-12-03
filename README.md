@@ -219,7 +219,7 @@ class Joueur:
         return(self._difficulte)
 
     def gagnant(self): 
-        """Renvoie True si le joueur a gagné la partie, c'est à dire si il a les 4 monuments, False sinon."""
+        """Renvoie True si le joueur a gagné la partie, c'est à dire si il possède les 4 monuments, False sinon."""
         return len(self._list_monuments_acquis)==4
 
     @property
