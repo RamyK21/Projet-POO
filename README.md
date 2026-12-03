@@ -4,6 +4,7 @@
 import numpy as np
 import random
 from abc import ABC, abstractmethod
+import time
 
 class De:
     def __init__(self, seed=None):
@@ -63,23 +64,29 @@ class Tour_radio (Monuments):
         super().__init__("Tour radio",22)
 
 class Affichage:
-    def __init__(self):
-        pass 
+    Delai = 0.8
     
+    def pause(self):
+        time.sleep(Affichage.Delai)
+        
     def affirmation(self,affirmation):
         print(affirmation)
+        self.pause()
     
     def aff_compte(self,nom,argent):
         print (f"{nom} argent : {argent}")
         print()
+        self.pause()
         
     def aff_payerl(self,autre,argent,proprio,etab):
         print(f"{autre} paye {argent} à {proprio} à cause de l'établissement {etab}" )
         print()
+        self.pause()
         
     def aff_gain(self,nom,etab,argent):
         print(f"L'établissement {etab} a rapporté à {nom} {argent} pièces")
         print()
+        self.pause()
     
     def question_Y_N(self,question):
         R = -1
@@ -104,6 +111,7 @@ class Affichage:
     def aff_echange(self, proprietaire, proprio_etab, autre, autre_etab):
         print(f"{proprietaire} échange {proprio_etab} contre {autre_etab} de {autre}")
         print()
+        self.pause()
     
     def aff_choix(self,num, choix):
         print(f"   Numero {num}: {choix}")
@@ -225,14 +233,23 @@ class Joueur:
 
     def acheter_monuments(self, monuments: Monuments):
         """Achète un monument puis l'ajoute à la liste des monuments du joueur."""      
-        self.payer(monuments.cout)
-        self.list_monuments_acquis.append(monuments)
+        if self.possede_monuments(monuments) :
+            print(f"Vous possedez déjà {monuments.nom}")
+            return
+        if self._argent < monuments._cout :
+            print("Vous n'avez pas assez d'argent")
+        else :
+            self.payer(monuments.cout)
+            self.list_monuments_acquis.append(monuments)
 
     def paie (self,montant : int):
         self._argent += montant
 
     def payer (self, montant : int) :
-        self._argent -= montant
+        if self._argent < montant :
+            print("pas assez d'argent")
+        else :
+            self._argent -= montant
 
     def payer_limite(self, montant : int) :
         pay_max = min(self._argent, montant)
@@ -579,19 +596,19 @@ class Plateau:
         Affichage().aff_espace("=")
         n = Affichage().question_choix("Combien de joueur dans la partie ? ", 1, 4)
         for i in range (n):
-            nom = Affichage().demander_nom("Comment vous appelez vous ?  ")
+            nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
             IA  = False
             noms_pris = [joueur.nom for joueur in self._list_joueur]
             while nom in noms_pris:
                 Affichage().affirmation("Le nom est déjà pris")
-                nom = Affichage().demander_nom("Comment vous appelez vous ?  ")
+                nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
             self._list_joueur.append(Joueur(nom,IA,"rien"))
         if n == 1 :
             n_ia = Affichage().question_choix("Combien d'IA voulez-vous affronter ?", 1, 3)
             for i in range(n_ia):
                 difficulte = Affichage().choix_ia()
                 IA = True
-                nom_ia = f"IA_{i}_{difficulte}"
+                nom_ia = f"IA_{i+1}_{difficulte}"
                 self._list_joueur.append(Joueur(nom_ia,IA,difficulte))
         elif 1 < n < 4 :
             C = Affichage().question_Y_N("Voulez-vous ajouter une IA ? (Y or N)")
