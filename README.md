@@ -1,3 +1,4 @@
+
 ##Projet POO
 
 import numpy as np
@@ -6,6 +7,7 @@ from abc import ABC, abstractmethod
 import time
 from unittest.mock import patch
 from colorama import Fore, Style, init
+init(autoreset=True)   # la couleur est remise à zéro à la fin de chaque print
 
 class De:
     def __init__(self, seed=None):
@@ -17,7 +19,7 @@ class De:
         return self._resultat
 
     def lancer(self, nombre_des, joueur : 'Joueur'):
-        """Lance 1 ou 2 dés à 6 faces et renvoie la liste des résultats et si on a fait un double."""
+        """Lance 1 ou 2 dés à 6 faces et renvoie [total, double] (double = True si les deux dés sont identiques)."""
         self._resultat = 0
         self._Tour_bonus = False
         if nombre_des not in (1, 2):
@@ -88,6 +90,13 @@ class Tour_radio (Monuments):
     def __init__(self):
         super().__init__("Tour radio",22)
 
+COULEURS = {"vert": Fore.GREEN + Style.BRIGHT, "bleu": Fore.BLUE + Style.BRIGHT,
+            "rouge": Fore.RED + Style.BRIGHT, "violet": Fore.MAGENTA}
+
+def colorer_nom(nom, couleur):
+    """Renvoie le nom écrit dans la couleur de la carte (vert, bleu, rouge ou violet)."""
+    return COULEURS.get(couleur, "") + nom + Style.RESET_ALL
+
 class Affichage:
     Delai = 0.5
     
@@ -99,7 +108,7 @@ class Affichage:
         self.pause()
     
     def aff_compte(self,nom,argent):
-        print (f"{nom}",Fore.YELLOW + "argent",f" : {argent}")
+        print(f"{nom} {Fore.YELLOW}argent{Style.RESET_ALL} : {argent}")
         print()
         self.pause()
         
@@ -109,7 +118,7 @@ class Affichage:
         self.pause()
         
     def aff_gain(self,nom,etab,argent):
-        print(f"L'établissement {etab} a rapporté à {nom} {argent}" ,Fore.YELLOW + "pièces")
+        print(f"L'établissement {etab} a rapporté à {nom} {argent} {Fore.YELLOW}pièces{Style.RESET_ALL}")
         print()
         self.pause()
     
@@ -133,38 +142,31 @@ class Affichage:
         print()
         return(R)
     
-    def aff_echange(self, proprietaire, proprio_etab, autre, autre_etab,couleur):
+    def aff_echange(self, proprietaire, proprio_etab, autre, autre_etab):
         print(f"{proprietaire} échange {proprio_etab} contre {autre_etab} de {autre}")
         print()
         self.pause()
     
     def aff_choix(self,num, choix):
-        print(f"   Numero {num}: {choix}")
+        print(f"   Numéro {num}: {choix}")
         
     def aff_espace(self,symbole):
         print('\n' + symbole * 40)
     
     def choix_etab(self,n,nom_etab,cout,nombre_ex,couleur):
-        if couleur == "vert":
-            print(f"   Numéro {n}:", Fore.GREEN + Style.BRIGHT + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
-        if couleur == "bleu":
-            print(f"   Numéro {n}:", Fore.BLUE + Style.BRIGHT + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
-        if couleur == "rouge":
-            print(f"   Numéro {n}:", Fore.RED + Style.BRIGHT + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
-        if couleur == "violet":
-            print(f"   Numéro {n}:", Fore.MAGENTA  + f"{nom_etab}", f"pour {cout}",Fore.YELLOW +" pièces",f" il en reste {nombre_ex}")
+        print(f"   Numéro {n} : {colorer_nom(nom_etab, couleur)} pour {cout} {Fore.YELLOW}pièces{Style.RESET_ALL}, il en reste {nombre_ex}")
             
     def choix_monuments(self,n,nom,cout):
-        print(f"   Numéro {n}: {nom} pour {cout}",Fore.YELLOW +"pièces")
+        print(f"   Numéro {n} : {nom} pour {cout} {Fore.YELLOW}pièces{Style.RESET_ALL}")
         
     def demander_nom (self,question):
         nom = input(question)
         return(f"{nom}")
     
     def choix_ia(self):
-        print("   Numéro 1: Facile")
-        print("   Numéro 2: Normal")
-        d = self.question_choix("Quelle difficulté voulez-vous pour le bot? Dites son numéro.", 1, 2)
+        print("   Numéro 1 : Facile")
+        print("   Numéro 2 : Normal")
+        d = self.question_choix("Quelle difficulté voulez-vous pour le bot ? Dites son numéro.", 1, 2)
         if d == 1 :
             d = "Facile"
         elif d == 2:
@@ -172,7 +174,7 @@ class Affichage:
         return d
     
     def aff_argent(self,nom,argent):
-        print(f"{nom} possède {argent}", Fore.YELLOW + "pièces")
+        print(f"{nom} possède {argent} {Fore.YELLOW}pièces{Style.RESET_ALL}")
         
     def tester(self):
         """Teste la classe Affichage avec des entrées simulées."""
@@ -219,7 +221,7 @@ class Joueur:
         return(self._difficulte)
 
     def gagnant(self): 
-        """Renvoie True si le joueur a gagné la partie, c'est à dire si il possède les 4 monuments, False sinon."""
+        """Renvoie True si le joueur a gagné la partie, c'est-à-dire s'il possède les 4 monuments, False sinon."""
         return len(self._list_monuments_acquis)==4
 
     @property
@@ -252,7 +254,7 @@ class Joueur:
             self._list_etablissements_acquis[etab.nom] = [etab, 1]
 
     def retire_etablissement (self, nom :str ):
-        """Retire un établissement de la liste des établissements du joueur.(C'est utile pour le Centre d'affaires)"""
+        """Retire un établissement de la liste des établissements du joueur. (C'est utile pour le Centre d'affaires)"""
         etab , qte = self.list_etablissements_acquis[nom]
         if qte == 1 :
             del self._list_etablissements_acquis[nom]
@@ -285,7 +287,7 @@ class Joueur:
     def acheter_monuments(self, monuments: Monuments):
         """Achète un monument puis l'ajoute à la liste des monuments du joueur."""      
         if self.possede_monuments(monuments) :
-            print(f"Vous possedez déjà {monuments.nom}")
+            print(f"Vous possédez déjà {monuments.nom}")
             return
         if self._argent < monuments._cout :
             print("Vous n'avez pas assez d'argent")
@@ -298,7 +300,7 @@ class Joueur:
 
     def payer (self, montant : int) :
         if self._argent < montant :
-            print("pas assez d'argent")
+            print("Pas assez d'argent")
         else :
             self._argent -= montant
 
@@ -324,8 +326,8 @@ class Joueur:
         j.ajouter_etablissement(stade)
         assert j.compte_categ("champs") == 1
         assert j.etablissement_echangeable() == [ble]
-        j.retire_etablissement("Champsdeble")
-        assert "Champsdeble" not in j.list_etablissements_acquis
+        j.retire_etablissement("Champs de blé")
+        assert "Champs de blé" not in j.list_etablissements_acquis
 
         j.paie(100)
         for m in [Gare(), Centre_commercial(), Parc_dattraction(), Tour_radio()]:
@@ -348,6 +350,11 @@ class Etablissement:
     @property
     def nom(self):
         return self._nom
+
+    @property
+    def nom_couleur(self):
+        """Le nom de l'établissement, écrit dans sa couleur (pour l'affichage)."""
+        return colorer_nom(self._nom, self._couleur)
 
     @property
     def cout(self):
@@ -390,22 +397,22 @@ class Etablissement:
                 if self._valeur[i] == resultat_de:
                     montant = self.gain(proprietaire)
                     joueur_actif.paie(montant)
-                    Affichage().aff_gain(joueur_actif.nom, self.nom, montant)
+                    Affichage().aff_gain(joueur_actif.nom, self.nom_couleur, montant)
                     
         if self._couleur == "bleu"  :
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de:
                     montant = self.gain(proprietaire)
                     proprietaire._argent += montant
-                    Affichage().aff_gain(proprietaire.nom, self.nom, montant)
+                    Affichage().aff_gain(proprietaire.nom, self.nom_couleur, montant)
 
         if self._couleur == "rouge" and proprietaire is not joueur_actif:
             for i in range (len(self.valeur)):
                 if self._valeur[i] == resultat_de :
                     montant = joueur_actif.payer_limite(self.gain(proprietaire))
                     proprietaire._argent += montant
-                    Affichage().aff_payerl(joueur_actif.nom, montant, proprietaire.nom, self.nom)
-                    Affichage().aff_gain(proprietaire.nom, self.nom, montant)
+                    Affichage().aff_payerl(joueur_actif.nom, montant, proprietaire.nom, self.nom_couleur)
+                    Affichage().aff_gain(proprietaire.nom, self.nom_couleur, montant)
 
         elif self._couleur == "violet" and proprietaire is joueur_actif :
             for i in range (len(self.valeur)):
@@ -455,7 +462,7 @@ class Etablissement:
 
 class Champs_de_ble(Etablissement):
     def __init__(self):
-        super().__init__("Champsdeble",1,[1],"bleu","champs",1,6)
+        super().__init__("Champs de blé",1,[1],"bleu","champs",1,6)
 
 class Ferme(Etablissement):
     def __init__(self):
@@ -467,15 +474,15 @@ class Boulangerie(Etablissement):
 
 class Cafe(Etablissement):
     def __init__(self):
-        super().__init__("Cafe",2,[3],"rouge","cafe",1,6)
+        super().__init__("Café",2,[3],"rouge","cafe",1,6)
 
 class Superette(Etablissement):
     def __init__(self):
-        super().__init__("Superette",2,[4],"vert","magasin",3,6)
+        super().__init__("Supérette",2,[4],"vert","magasin",3,6)
 
 class Foret(Etablissement):
     def __init__(self):
-        super().__init__("Foret",3,[5],"bleu","nature",1,6)
+        super().__init__("Forêt",3,[5],"bleu","nature",1,6)
 
 class Fromagerie(Etablissement):
     def __init__(self):
@@ -488,7 +495,7 @@ class Fromagerie(Etablissement):
 
 class Fabrique_de_meubles(Etablissement):
     def __init__(self):
-        super().__init__("Fabriquedemeubles",3,[8],"vert","usine",3,6)
+        super().__init__("Fabrique de meubles",3,[8],"vert","usine",3,6)
 
     def gain (self,  proprietaire: Joueur):
         exemplaire = proprietaire.compte_categ("nature")     
@@ -509,7 +516,7 @@ class Verger(Etablissement):
 
 class Marche_de_fruits_et_legumes(Etablissement):
     def __init__(self):
-        super().__init__("Marchedefruitsetlegumes",2,[11,12],"vert","marche",2,6)
+        super().__init__("Marché de fruits et légumes",2,[11,12],"vert","marche",2,6)
 
     def gain (self,  proprietaire: Joueur):
         exemplaire = proprietaire.compte_categ("champs")     
@@ -518,34 +525,34 @@ class Marche_de_fruits_et_legumes(Etablissement):
 
 class Centre_d_affaires(Etablissement):
     def __init__(self):
-        super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
+        super().__init__("Centre d'affaires",8,[6],"violet","ville",0,4)
 
     def activer_violet(self, proprietaire: "Joueur", plateau: 'Plateau'):
         """Permet au joueur humain d'échanger un établissement non violet avec un autre joueur."""
         mes_etablissements = proprietaire.etablissement_echangeable()
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and len(j.etablissement_echangeable()) > 0]
         if len(mes_etablissements) == 0:
-            Affichage().affirmation("Vous n'avez pas de cartes échangeable!")
+            Affichage().affirmation("Vous n'avez pas de cartes échangeables.")
             return
         elif len(autre_l) == 0:
-            Affichage().affirmation("Il n'y a pas de cartes échangeable!")
+            Affichage().affirmation("Il n'y a pas de cartes échangeables.")
             return
-        Affichage().affirmation("Vos établissments")
+        Affichage().affirmation("Vos établissements")
         for k in range(len(mes_etablissements)):
-            Affichage().aff_choix(k + 1, mes_etablissements[k].nom)
-        P = Affichage().question_Y_N("Voulez-vous échanger un établissement, (Y or N)")
+            Affichage().aff_choix(k + 1, mes_etablissements[k].nom_couleur)
+        P = Affichage().question_Y_N("Voulez-vous échanger un établissement ? (Y or N)")
         if P == "N":
             return
         # Choix de sa carte, du joueur cible puis de la carte à récupérer
         R = Affichage().question_choix("Quel établissement voulez-vous échanger ? Dites son numéro.", 1, len(mes_etablissements))
-        Affichage().affirmation("Quel Joueur souhaitez-vous voler?")
+        Affichage().affirmation("Quel joueur souhaitez-vous voler ?")
         for k in range(len(autre_l)):
-            noms = [e.nom for e in autre_l[k].etablissement_echangeable()]
+            noms = [e.nom_couleur for e in autre_l[k].etablissement_echangeable()]
             Affichage().aff_choix(k + 1, f"{autre_l[k].nom} {noms}")
         N = Affichage().question_choix("Dites son numéro.", 1, len(autre_l))
         J = autre_l[N - 1]
         for j in range(len(J.etablissement_echangeable())):
-            Affichage().aff_choix(j + 1, J.etablissement_echangeable()[j].nom)
+            Affichage().aff_choix(j + 1, J.etablissement_echangeable()[j].nom_couleur)
         E = Affichage().question_choix("Quel établissement voulez-vous prendre ? Dites son numéro.", 1, len(J.etablissement_echangeable()))
         mon_etablissement = mes_etablissements[R - 1]
         autre_joueur = autre_l[N - 1]
@@ -556,16 +563,16 @@ class Centre_d_affaires(Etablissement):
         autre_joueur.retire_etablissement(autre_etablissement.nom)
         proprietaire.ajouter_etablissement(autre_etablissement)
         autre_joueur.ajouter_etablissement(mon_etablissement)
-        Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom, autre_joueur.nom, autre_etablissement.nom)
+        Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom_couleur, autre_joueur.nom, autre_etablissement.nom_couleur)
                     
     def activer_violet_bot(self, proprietaire : "Joueur",plateau: 'Plateau'):
         mes_etablissements = proprietaire.etablissement_echangeable()
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and  len(j.etablissement_echangeable())>0]
         if len(mes_etablissements) == 0 :
-            Affichage().affirmation("Vous n'avez pas de cartes échangeable!")
+            Affichage().affirmation("Vous n'avez pas de cartes échangeables.")
             return
         elif len(autre_l) == 0 :
-            Affichage().affirmation("Il n'y a pas de cartes échangeable!")
+            Affichage().affirmation("Il n'y a pas de cartes échangeables.")
             return
         R = random.randint(0, len(mes_etablissements)-1)
         x = random.randint(0, len(autre_l)-1)
@@ -581,7 +588,7 @@ class Centre_d_affaires(Etablissement):
         autre_joueur.retire_etablissement(autre_etablissement.nom)
         proprietaire.ajouter_etablissement(autre_etablissement)
         autre_joueur.ajouter_etablissement(mon_etablissement)
-        Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom, autre_joueur.nom, autre_etablissement.nom)
+        Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom_couleur, autre_joueur.nom, autre_etablissement.nom_couleur)
 
 class Stade(Etablissement):
     def __init__(self):
@@ -592,7 +599,7 @@ class Stade(Etablissement):
             if autre is not proprietaire:
                 montant = autre.payer_limite(self._rapport)
                 proprietaire.paie(montant)
-                Affichage().aff_payerl(autre.nom,montant,proprietaire.nom,self.nom)
+                Affichage().aff_payerl(autre.nom,montant,proprietaire.nom,self.nom_couleur)
                 Affichage().aff_compte(autre.nom,autre.argent)
         Affichage().aff_compte(proprietaire.nom, proprietaire.argent)
    
@@ -601,23 +608,23 @@ class Stade(Etablissement):
             if autre is not proprietaire:
                 montant = autre.payer_limite(self._rapport)
                 proprietaire.paie(montant)
-                Affichage().aff_payerl(autre.nom,montant,proprietaire.nom,self.nom)
+                Affichage().aff_payerl(autre.nom,montant,proprietaire.nom,self.nom_couleur)
                 Affichage().aff_compte(autre.nom,autre.argent)
         Affichage().aff_compte(proprietaire.nom, proprietaire.argent)
 
 class Chaine_de_Television(Etablissement):
     def __init__(self):
-        super().__init__("ChainedeTelevision",7,[6],"violet","ville",5,4)
+        super().__init__("Chaîne de télévision",7,[6],"violet","ville",5,4)
 
     def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire]
         for k in range(len(autre_l)):
             Affichage().aff_choix(k+1, f"{autre_l[k].nom} argent : {autre_l[k].argent}")
-        C = Affichage().question_choix("A quel joueur voulez-vous prendre de l'argent ? Dites son numéro.", 1, len(autre_l))
+        C = Affichage().question_choix("À quel joueur voulez-vous prendre de l'argent ? Dites son numéro.", 1, len(autre_l))
         autre = autre_l[C-1]
         montant = autre.payer_limite(self._rapport)
         proprietaire.paie(montant)
-        Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
+        Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom_couleur)
 
     def activer_violet_bot(self, proprietaire, plateau):
         """Choisit la cible selon la difficulté du bot et lui prend jusqu'à 5 pièces."""
@@ -632,7 +639,7 @@ class Chaine_de_Television(Etablissement):
             autre = autre_l[ind]
             montant = autre.payer_limite(self._rapport)
             proprietaire.paie(montant)
-            Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
+            Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom_couleur)
         if proprietaire.difficulte == "Normal":
             # Cible le joueur le plus riche
             L = []
@@ -643,7 +650,7 @@ class Chaine_de_Television(Etablissement):
             autre = autre_l[ind]
             montant = autre.payer_limite(self._rapport)
             proprietaire.paie(montant)
-            Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
+            Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom_couleur)
 
 class OrdreJoueurs:
     def __init__(self,joueurs):
@@ -661,7 +668,7 @@ class OrdreJoueurs:
             print (f" {joueur.nom} obtient {score}")
 
     def a_des_egalites(self)->bool:
-        """Renvoie True si au moins deux joueurs ont le meme score"""
+        """Renvoie True si au moins deux joueurs ont le même score"""
         scores= list(self._scores.values())
         for score in scores:
             if scores.count(score)>1:
@@ -669,10 +676,10 @@ class OrdreJoueurs:
         return False
 
     def determiner_ordre(self)->list[str]:
-        """Classe les joueurs par ordre décroissant; tout le monde relance en cas d'égalité"""
+        """Classe les joueurs par ordre décroissant ; tout le monde relance en cas d'égalité"""
         self.lancer_des()
         while self.a_des_egalites():
-            Affichage().affirmation("Egalité! Tout le monde relance")
+            Affichage().affirmation("Égalité ! Tout le monde relance")
             self.lancer_des()
         tries=sorted(self._scores.items(), key=lambda item: item[1], reverse=True)
         self._ordre= [joueur for joueur, _ in tries]
@@ -708,15 +715,15 @@ class Plateau:
     def ajouter_joueur(self):
         """Initialise la liste de tous les joueurs, IA ou vrais joueurs."""
         Affichage().aff_espace("=")
-        n = Affichage().question_choix("Combien de joueur dans la partie ? ", 1, 4)
+        n = Affichage().question_choix("Combien de joueurs dans la partie ? ", 1, 4)
         # Saisie des joueurs humains avec vérification de l'unicité des noms
         for i in range(n):
-            nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
+            nom = Affichage().demander_nom(f"Comment vous appelez-vous ? Joueur {i+1} : ")
             IA = False
             noms_pris = [joueur.nom for joueur in self._list_joueur]
             while nom in noms_pris:
                 Affichage().affirmation("Le nom est déjà pris")
-                nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
+                nom = Affichage().demander_nom(f"Comment vous appelez-vous ? Joueur {i+1} : ")
             self._list_joueur.append(Joueur(nom, IA, "rien"))
         # Ajout d'IA si solo ou si souhaité en multijoueur (max 4 joueurs au total)
         if n == 1:
@@ -752,7 +759,7 @@ class Plateau:
     def ini_debut_partie(self):
         """Ajoute les établissements de base pour chaque joueur."""
         for joueur in self.list_joueurs():
-            joueur.ajouter_etablissement(self.etablissement("Champsdeble"))
+            joueur.ajouter_etablissement(self.etablissement("Champs de blé"))
             joueur.ajouter_etablissement(self.etablissement("Boulangerie"))
 
     def partie_terminee(self):
@@ -820,13 +827,13 @@ class Plateau:
                         if x == 0:
                             choix = "Y"
                 else:
-                    choix = Affichage().question_Y_N("Voulez vous lancer 2 dés? (Y or N)")
+                    choix = Affichage().question_Y_N("Voulez-vous lancer 2 dés ? (Y or N)")
                 if choix == "Y":
                     nombre_des = 2
 
         [lancer_valeur, double] = self._des.lancer(nombre_des, tour)
-        Affichage().affirmation(f"Tu lances {nombre_des} dés")
-        Affichage().affirmation(f"Ton lancer de dés a fait {lancer_valeur}")
+        Affichage().affirmation(f"Vous lancez {nombre_des} dé{'s' if nombre_des > 1 else ''}")
+        Affichage().affirmation(f"Votre lancer de dés a fait {lancer_valeur}")
 
         # Vérifie si le joueur possède la Tour radio pour relancer les dés
         relancer = "N"
@@ -838,7 +845,7 @@ class Plateau:
                     relancer = Affichage().question_Y_N("Voulez-vous relancer les dés ? (Y or N)")
         if relancer == "Y":
             [lancer_valeur, double] = self._des.lancer(nombre_des, tour)
-            Affichage().affirmation(f"Ton lancer de dés a fait {lancer_valeur}")
+            Affichage().affirmation(f"Votre lancer de dés a fait {lancer_valeur}")
         Affichage().aff_espace("-")
         self.jouer_etablissement(tour, lancer_valeur, double)
 
@@ -862,7 +869,7 @@ class Plateau:
     def affichage_cartes(self,tour,double):
         Affichage().affirmation("Vos établissements")
         for etab , qte in tour.list_etablissements_acquis.values():
-            Affichage().affirmation(f"   Exemplaire :{qte}  Nom: {etab.nom}")
+            Affichage().affirmation(f"   Exemplaires : {qte}   Nom : {etab.nom_couleur}")
         print()
         if len(tour.list_monuments_acquis) == 0 :
             Affichage().affirmation("Vous ne possédez pas de monument")
@@ -889,7 +896,7 @@ class Plateau:
         else:
             if tour.difficulte == "Facile":
                 tour.acheter(etab[len(etab)-1],self)
-                Affichage().affirmation(f"Vous avez acheté {etab[len(etab)-1].nom}")
+                Affichage().affirmation(f"Vous avez acheté {etab[len(etab)-1].nom_couleur}")
                 Affichage().aff_argent(tour.nom,tour.argent)
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
@@ -898,7 +905,7 @@ class Plateau:
             elif tour.difficulte == "Normal":
                 x = random.randint(0,len(etab)-1)
                 tour.acheter(etab[x],self)
-                Affichage().affirmation(f"Vous avez acheté {etab[x].nom}")
+                Affichage().affirmation(f"Vous avez acheté {etab[x].nom_couleur}")
                 Affichage().aff_argent(tour.nom,tour.argent)
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
@@ -937,14 +944,14 @@ class Plateau:
             self.achat_monument(tour, False, double, False)
         else:
             Affichage().affirmation("Voici les établissements que vous pouvez acheter :")
-            Affichage().affirmation("   Numéro 0: Ne rien faire")
+            Affichage().affirmation("   Numéro 0 : Ne rien faire")
             for i in range(nombre_etablissements_achetables):
                 Affichage().choix_etab(i + 1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex,etablissements_achetables[i].couleur)
             numero_max = nombre_etablissements_achetables
             if monuments_dispo:
                 numero_max = nombre_etablissements_achetables + 1
                 Affichage().affirmation(f"   Numéro {numero_max} : Acheter un monument")
-            numero_etablissement = Affichage().question_choix("Que souhaitez vous faire ? Dites son numéro.", 0, numero_max)
+            numero_etablissement = Affichage().question_choix("Que souhaitez-vous faire ? Dites son numéro.", 0, numero_max)
 
             if monuments_dispo and numero_etablissement == numero_max:
                 achat = False
@@ -960,7 +967,7 @@ class Plateau:
                         return
             else:
                 tour.acheter(etablissements_achetables[numero_etablissement - 1], self)
-                Affichage().affirmation(f"Vous avez acheté {etablissements_achetables[numero_etablissement - 1].nom}")
+                Affichage().affirmation(f"Vous avez acheté {etablissements_achetables[numero_etablissement - 1].nom_couleur}")
                 Affichage().aff_argent(tour.nom,tour.argent)
                 print()
                 self.achat_monument(tour, achat, double)
@@ -976,7 +983,7 @@ class Plateau:
             else:
                 Affichage().affirmation("Voici les monuments que vous pouvez acheter :")
                 if retour:
-                    Affichage().affirmation("   Numero 0: Revenir à l'achat d'établissement")
+                    Affichage().affirmation("   Numéro 0 : Revenir à l'achat d'un établissement")
                 for i in range(nombre_monuments_achetables):
                     Affichage().choix_monuments(i + 1, monuments_achetables[i].nom, monuments_achetables[i].cout)
                 minimum = 0 if retour else 1
@@ -1006,11 +1013,11 @@ class Plateau:
         j = Joueur("Alice", False, "rien")
         p._list_joueur = [j]
         p.ini_debut_partie()
-        assert "Champsdeble" in j.list_etablissements_acquis
+        assert "Champs de blé" in j.list_etablissements_acquis
         assert "Boulangerie" in j.list_etablissements_acquis
 
         achetables = [e.nom for e in p.etablissements_achetables(j)]
-        assert "Champsdeble" in achetables
+        assert "Champs de blé" in achetables
         assert "Stade" not in achetables
         assert p.monuments_achetables(j) == []
         j.paie(2)
