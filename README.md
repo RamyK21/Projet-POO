@@ -525,10 +525,10 @@ class Centre_d_affaires(Etablissement):
         mes_etablissements = proprietaire.etablissement_echangeable()
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and len(j.etablissement_echangeable()) > 0]
         if len(mes_etablissements) == 0:
-            Affichage().affirmation("Vous n'avez pas de cartes échangeable")
+            Affichage().affirmation("Vous n'avez pas de cartes échangeable!")
             return
         elif len(autre_l) == 0:
-            Affichage().affirmation("Il n'y a pas de cartes échangeable")
+            Affichage().affirmation("Il n'y a pas de cartes échangeable!")
             return
         Affichage().affirmation("Vos établissments")
         for k in range(len(mes_etablissements)):
