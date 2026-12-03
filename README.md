@@ -5,6 +5,7 @@ import numpy as np
 import random
 from abc import ABC, abstractmethod
 import time
+from unittest.mock import patch
 
 class De:
     def __init__(self, seed=None):
@@ -28,6 +29,18 @@ class De:
                 print("Vous avez fait un double")
             self._resultat += d
         return [self._resultat,self._Tour_bonus]
+
+    def tester(self):
+        """Teste la classe De."""
+        j = Joueur("Test", False, "rien")
+        res1, double1 = self.lancer(1, j)
+        assert 1 <= res1 <= 6, "Résultat d'1 dé hors limites"
+        assert isinstance(double1, bool)
+
+        res2, double2 = self.lancer(2, j)
+        assert 2 <= res2 <= 12, "Résultat de 2 dés hors limites"
+        assert isinstance(double2, bool)
+        print("Test De réussi")
 
 class Monuments:
     def __init__(self,nom:str,cout:int):
