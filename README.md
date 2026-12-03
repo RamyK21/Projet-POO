@@ -1,3 +1,10 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Dec  3 13:59:44 2026
+
+@author: longu
+"""
+
 
 ##Projet POO
 
@@ -41,7 +48,7 @@ class De:
         assert 2 <= res2 <= 12, "Résultat de 2 dés hors limites"
         assert isinstance(double2, bool)
         print("Test De réussi")
-
+        
 class Monuments:
     def __init__(self,nom:str,cout:int):
         self._nom:str=nom
@@ -59,7 +66,7 @@ class Monuments:
         """Renvoie True si le monument a déjà été acheté par le joueur."""
         if self._nom in joueur._list_monuments:
             return(True)
-    
+        
     def tester(self):
         """Teste la classe Monuments et ses sous-classes."""
         gare = Gare()
@@ -89,7 +96,7 @@ class Tour_radio (Monuments):
         super().__init__("Tour radio",22)
 
 class Affichage:
-    Delai = 0.8
+    Delai = 0
     
     def pause(self):
         time.sleep(Affichage.Delai)
@@ -163,6 +170,22 @@ class Affichage:
         elif d == 2:
             d = "Normal"
         return d
+ 
+    def tester(self):
+        """Teste la classe Affichage avec des entrées simulées."""
+        ancien_delai = Affichage.Delai
+        Affichage.Delai = 0
+        try:
+            with patch("builtins.input", side_effect=["X", "Y"]):
+                assert self.question_Y_N("Continuer ? ") == "Y"
+            with patch("builtins.input", side_effect=["abc", "9", "2"]):
+                assert self.question_choix("Choix ? ", 1, 3) == 2
+            with patch("builtins.input", return_value="1"):
+                assert self.choix_ia() == "Facile"
+            print("Test Affichage réussi")
+        finally:
+            Affichage.Delai = ancien_delai
+
         
 class Joueur:
     def __init__(self,nom:str,IA:bool,difficulte : str):
@@ -281,7 +304,32 @@ class Joueur:
         self._argent-= pay_max
         return pay_max
 
+    def tester(self):
+        """Teste la classe Joueur."""
+        j = Joueur("Ramy", False, "rien")
+        assert j.argent == 3
+        j.paie(7)
+        assert j.argent == 10
+        j.payer(2)
+        assert j.argent == 8
+        assert j.payer_limite(20) == 8
+        assert j.argent == 0
 
+        ble = Champs_de_ble()
+        stade = Stade()
+        j.ajouter_etablissement(ble)
+        j.ajouter_etablissement(stade)
+        assert j.compte_categ("champs") == 1
+        assert j.etablissement_echangeable() == [ble]
+        j.retire_etablissement("Champsdeble")
+        assert "Champsdeble" not in j.list_etablissements_acquis
+
+        j.paie(100)
+        for m in [Gare(), Centre_commercial(), Parc_dattraction(), Tour_radio()]:
+            j.acheter_monuments(m)
+        assert j.gagnant() is True
+        print("Test Joueur réussi")
+        
 class Etablissement:
     liste_couleur = ["bleu","vert","rouge","violet"]
     liste_categorie = ["champs","ferme","magasin","cafe","nature","usine","marche","ville"]
@@ -364,6 +412,38 @@ class Etablissement:
                      else:
                          self.activer_violet(proprietaire,plateau)
 
+    def tester(self):
+        """Teste Etablissement et plusieurs sous-classes."""
+        ancien_delai = Affichage.Delai
+        Affichage.Delai = 0
+        try:
+            j1 = Joueur("Ramy", False, "rien")
+            j2 = Joueur("Sacha", False, "rien")
+            plateau = Plateau()
+            plateau._list_joueur = [j1, j2]
+
+            ble = Champs_de_ble()
+            ble.activer(j1, j2, plateau, 1)
+            assert j1.argent == 4
+
+            cafe = Cafe()
+            cafe.activer(j1, j2, plateau, 3)
+            assert j2.argent == 2
+            assert j1.argent == 5
+
+            j1.ajouter_etablissement(Ferme())
+            fromagerie = Fromagerie()
+            fromagerie.activer(j1, j1, plateau, 7)
+            assert j1.argent == 8
+
+            stade = Stade()
+            stade.activer(j1, j1, plateau, 6)
+            assert j1.argent == 10
+            assert j2.argent == 0
+            print("Test Etablissement réussi")
+        finally:
+            Affichage.Delai = ancien_delai
+
     def activer_violet(self, propriétaire : "Joueur",plateau: 'Plateau'):
         pass
 
@@ -437,41 +517,44 @@ class Centre_d_affaires(Etablissement):
     def __init__(self):
         super().__init__("Centred'affaires",8,[6],"violet","ville",0,4)
 
-    def activer_violet(self, proprietaire : "Joueur",plateau: 'Plateau'):
+    def activer_violet(self, proprietaire: "Joueur", plateau: 'Plateau'):
+        """Permet au joueur humain d'échanger un établissement non violet avec un autre joueur."""
         mes_etablissements = proprietaire.etablissement_echangeable()
-        autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and  len(j.etablissement_echangeable())>0]
-        if len(mes_etablissements) == 0 :
+        autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and len(j.etablissement_echangeable()) > 0]
+        if len(mes_etablissements) == 0:
             Affichage().affirmation("Vous n'avez pas de cartes échangeable")
             return
-        elif len(autre_l) == 0 :
+        elif len(autre_l) == 0:
             Affichage().affirmation("Il n'y a pas de cartes échangeable")
             return
         Affichage().affirmation("Vos établissments")
         for k in range(len(mes_etablissements)):
-            Affichage().aff_choix(k+1, mes_etablissements[k].nom)
+            Affichage().aff_choix(k + 1, mes_etablissements[k].nom)
         P = Affichage().question_Y_N("Voulez vous échanger un établissement, (Y or N)")
-        if P == "N" :
+        if P == "N":
             return
-        R = Affichage().question_choix("Quel établissement voulez-vous échanger ? Dites son numéro.", 1,len(mes_etablissements) )
+        # Choix de sa carte, du joueur cible puis de la carte à récupérer
+        R = Affichage().question_choix("Quel établissement voulez-vous échanger ? Dites son numéro.", 1, len(mes_etablissements))
         Affichage().affirmation("Quel Joueur souhaitez vous voler")
         for k in range(len(autre_l)):
             noms = [e.nom for e in autre_l[k].etablissement_echangeable()]
-            Affichage().aff_choix(k+1, f"{autre_l[k].nom} {noms}")
+            Affichage().aff_choix(k + 1, f"{autre_l[k].nom} {noms}")
         N = Affichage().question_choix("Dites son numéro.", 1, len(autre_l))
-        J = autre_l[N-1]
-        for j in range (len(J.etablissement_echangeable())):
-            Affichage().aff_choix(j+1, J.etablissement_echangeable()[j].nom)
+        J = autre_l[N - 1]
+        for j in range(len(J.etablissement_echangeable())):
+            Affichage().aff_choix(j + 1, J.etablissement_echangeable()[j].nom)
         E = Affichage().question_choix("Quel établissement voulez-vous prendre ? Dites son numéro.", 1, len(J.etablissement_echangeable()))
-        mon_etablissement = mes_etablissements[R-1]
-        autre_joueur = autre_l[N-1]
+        mon_etablissement = mes_etablissements[R - 1]
+        autre_joueur = autre_l[N - 1]
         autre_carte = autre_joueur.etablissement_echangeable()
-        autre_etablissement = autre_carte[E-1]
+        autre_etablissement = autre_carte[E - 1]
+        # Effectue l'échange des deux établissements
         proprietaire.retire_etablissement(mon_etablissement.nom)
         autre_joueur.retire_etablissement(autre_etablissement.nom)
         proprietaire.ajouter_etablissement(autre_etablissement)
         autre_joueur.ajouter_etablissement(mon_etablissement)
         Affichage().aff_echange(proprietaire.nom, mon_etablissement.nom, autre_joueur.nom, autre_etablissement.nom)
-
+                    
     def activer_violet_bot(self, proprietaire : "Joueur",plateau: 'Plateau'):
         mes_etablissements = proprietaire.etablissement_echangeable()
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire and  len(j.etablissement_echangeable())>0]
@@ -534,23 +617,26 @@ class Chaine_de_Television(Etablissement):
         Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
 
     def activer_violet_bot(self, proprietaire, plateau):
+        """Choisit la cible selon la difficulté du bot et lui prend jusqu'à 5 pièces."""
         autre_l = [j for j in plateau.list_joueurs() if j is not proprietaire]
         if proprietaire.difficulte == "Facile":
+            # Cible le joueur le moins riche
             L = []
             for autre in autre_l:
                 arg = autre.argent
                 L.append(arg)
-            ind = np.argmin(L)    
+            ind = np.argmin(L)
             autre = autre_l[ind]
             montant = autre.payer_limite(self._rapport)
             proprietaire.paie(montant)
             Affichage().aff_payerl(autre.nom, montant, proprietaire.nom, self.nom)
         if proprietaire.difficulte == "Normal":
+            # Cible le joueur le plus riche
             L = []
             for autre in autre_l:
                 arg = autre.argent
                 L.append(arg)
-            ind = np.argmax(L)    
+            ind = np.argmax(L)
             autre = autre_l[ind]
             montant = autre.payer_limite(self._rapport)
             proprietaire.paie(montant)
@@ -619,31 +705,33 @@ class Plateau:
     def ajouter_joueur(self):
         """Initialise la liste de tous les joueurs, IA ou vrais joueurs."""
         Affichage().aff_espace("=")
-        n = Affichage().question_choix("Combien de joueur dans la partie ? (1 à 4) ", 1, 4)
-        for i in range (n):
+        n = Affichage().question_choix("Combien de joueur dans la partie ? ", 1, 4)
+        # Saisie des joueurs humains avec vérification de l'unicité des noms
+        for i in range(n):
             nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
-            IA  = False
+            IA = False
             noms_pris = [joueur.nom for joueur in self._list_joueur]
             while nom in noms_pris:
                 Affichage().affirmation("Le nom est déjà pris")
                 nom = Affichage().demander_nom(f"Comment vous appelez vous ? Joueur {i+1} : ")
-            self._list_joueur.append(Joueur(nom,IA,"rien"))
-        if n == 1 :
+            self._list_joueur.append(Joueur(nom, IA, "rien"))
+        # Ajout d'IA si solo ou si souhaité en multijoueur (max 4 joueurs au total)
+        if n == 1:
             n_ia = Affichage().question_choix("Combien d'IA voulez-vous affronter ?", 1, 3)
             for i in range(n_ia):
                 difficulte = Affichage().choix_ia()
                 IA = True
                 nom_ia = f"IA_{i+1}_{difficulte}"
-                self._list_joueur.append(Joueur(nom_ia,IA,difficulte))
-        elif 1 < n < 4 :
+                self._list_joueur.append(Joueur(nom_ia, IA, difficulte))
+        elif 1 < n < 4:
             C = Affichage().question_Y_N("Voulez-vous ajouter une IA ? (Y or N)")
             if C == "Y":
-                n_ia = Affichage().question_choix("Combien d'IA voulez-vous affronter ?", 1, 4-n)
+                n_ia = Affichage().question_choix("Combien d'IA voulez-vous affronter ?", 1, 4 - n)
                 for i in range(n_ia):
                     difficulte = Affichage().choix_ia()
                     IA = True
                     nom_ia = f"IA_{i+1}_{difficulte}"
-                    self._list_joueur.append(Joueur(nom_ia,IA,difficulte))
+                    self._list_joueur.append(Joueur(nom_ia, IA, difficulte))
                     
     def ajouter_monument(self,monument):
         self._list_monuments.append(monument)
@@ -709,44 +797,48 @@ class Plateau:
         return [carte for carte in self._list_monuments if (carte.cout <= joueur.argent and carte not in joueur.list_monuments_acquis)]
 
 
-    def jouer_action(self,tour):
+    def jouer_action(self, tour):
+        """Gère le lancer de dés (avec effets Gare et Tour radio) puis l'activation des cartes."""
         Affichage().aff_espace("=")
         Affichage().affirmation(f"Au tour de : {tour.nom}")
         Affichage().aff_espace("-")
-        nombre_des=1
+        nombre_des = 1
+        # Vérifie si le joueur possède la Gare pour lancer 2 dés
         for monument in tour.list_monuments_acquis:
-            if monument.nom=="Gare":
+            if monument.nom == "Gare":
                 choix = "N"
                 if tour.IA == True:
-                    if tour.difficulte == "Facile":                      
-                        x = 0 if random.random() < 3/4 else 1
+                    if tour.difficulte == "Facile":
+                        x = 0 if random.random() < 3 / 4 else 1
                         if x == 0:
                             choix = "Y"
-                    if tour.difficulte == "Normal":                      
-                        x = 0 if random.random() < 1/4 else 1
+                    if tour.difficulte == "Normal":
+                        x = 0 if random.random() < 1 / 4 else 1
                         if x == 0:
                             choix = "Y"
-                else :
+                else:
                     choix = Affichage().question_Y_N("Voulez vous lancer 2 dés? (Y or N)")
                 if choix == "Y":
                     nombre_des = 2
-                   
-        [lancer_valeur,double]=self._des.lancer(nombre_des, tour)
+
+        [lancer_valeur, double] = self._des.lancer(nombre_des, tour)
         Affichage().affirmation(f"Tu lances {nombre_des} dés")
         Affichage().affirmation(f"Ton lancer de dés a fait {lancer_valeur}")
 
-        relancer="N"
+        # Vérifie si le joueur possède la Tour radio pour relancer les dés
+        relancer = "N"
         for monument in tour.list_monuments_acquis:
-            if monument.nom=="Tour radio":
+            if monument.nom == "Tour radio":
                 if tour.IA:
                     relancer = "Y" if lancer_valeur <= 4 else "N"
                 else:
                     relancer = Affichage().question_Y_N("Voulez-vous relancer les dés ? (Y or N)")
-        if relancer=="Y":
-            [lancer_valeur,double]=self._des.lancer(nombre_des, tour)
+        if relancer == "Y":
+            [lancer_valeur, double] = self._des.lancer(nombre_des, tour)
             Affichage().affirmation(f"Ton lancer de dés a fait {lancer_valeur}")
         Affichage().aff_espace("-")
-        self.jouer_etablissement(tour,lancer_valeur,double)
+        self.jouer_etablissement(tour, lancer_valeur, double)
+
         
     def jouer_etablissement(self,tour,lancer_valeur,double):
         for joueur in self._list_joueur:
@@ -793,8 +885,8 @@ class Plateau:
                     return
         else:
             if tour.difficulte == "Facile":
-                tour.acheter(etab[0],self)
-                Affichage().affirmation(f"Vous avez acheté {etab[0].nom}")
+                tour.acheter(etab[len(etab)-1],self)
+                Affichage().affirmation(f"Vous avez acheté {etab[len(etab)-1].nom}")
                 Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
                 for monument in tour.list_monuments_acquis:
                     if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
@@ -829,21 +921,22 @@ class Plateau:
                     self.jouer_action(tour)
                     return
                 
-    def achat_etablissment(self,tour,double):
+    def achat_etablissment(self, tour, double):
+        """Gère le menu d'achat d'un établissement pour un joueur humain."""
         achat = True
-        etablissements_achetables=self.etablissements_achetables(tour)
-        nombre_etablissements_achetables=len(etablissements_achetables)
+        etablissements_achetables = self.etablissements_achetables(tour)
+        nombre_etablissements_achetables = len(etablissements_achetables)
         monuments_dispo = len(self.monuments_achetables(tour)) > 0
-        if nombre_etablissements_achetables==0:
+        if nombre_etablissements_achetables == 0:
             Affichage().affirmation("Vous ne pouvez acheter aucun établissement.")
             print()
-            # rien à acheter côté établissements : on propose directement les monuments (s'il y en a)
-            self.achat_monument(tour,False,double,False)
+            # Rien à acheter côté établissements : on propose directement les monuments (s'il y en a)
+            self.achat_monument(tour, False, double, False)
         else:
             Affichage().affirmation("Voici les établissements que vous pouvez acheter :")
             Affichage().affirmation("   Numéro 0 : Ne rien faire")
-            for i in range (nombre_etablissements_achetables ):
-                Affichage().choix_etab(i+1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex)
+            for i in range(nombre_etablissements_achetables):
+                Affichage().choix_etab(i + 1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex)
             numero_max = nombre_etablissements_achetables
             if monuments_dispo:
                 numero_max = nombre_etablissements_achetables + 1
@@ -851,54 +944,75 @@ class Plateau:
             numero_etablissement = Affichage().question_choix("Que souhaitez vous faire ? Dites son numéro.", 0, numero_max)
 
             if monuments_dispo and numero_etablissement == numero_max:
-                achat=False
+                achat = False
                 print()
-                self.achat_monument(tour,achat,double)
+                self.achat_monument(tour, achat, double)
 
             elif numero_etablissement == 0:
                 print()
+                # Rejoue un tour si le joueur a fait un double et possède le Parc d'attraction
                 for monument in tour.list_monuments_acquis:
-                    if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
+                    if monument.nom == "Parc d'attraction" and double == True and not tour.gagnant():
                         self.jouer_action(tour)
                         return
             else:
-                tour.acheter(etablissements_achetables[numero_etablissement-1],self)
-                Affichage().affirmation(f"Vous avez acheté {etablissements_achetables[numero_etablissement-1].nom}")
+                tour.acheter(etablissements_achetables[numero_etablissement - 1], self)
+                Affichage().affirmation(f"Vous avez acheté {etablissements_achetables[numero_etablissement - 1].nom}")
                 Affichage().affirmation(f"Il vous reste {tour.argent} pièces.")
                 print()
-                self.achat_monument(tour,achat,double)
+                self.achat_monument(tour, achat, double)
 
-    def achat_monument(self,tour,achat,double,retour=True):
-        if achat==False:
-            monuments_achetables=self.monuments_achetables(tour)
-            nombre_monuments_achetables=len(monuments_achetables)
-            if nombre_monuments_achetables==0:
+    def achat_monument(self, tour, achat, double, retour=True):
+        """Gère l'achat d'un monument puis vérifie le tour bonus du Parc d'attraction."""
+        if achat == False:
+            monuments_achetables = self.monuments_achetables(tour)
+            nombre_monuments_achetables = len(monuments_achetables)
+            if nombre_monuments_achetables == 0:
                 Affichage().affirmation("Vous ne pouvez acheter aucun monument.")
                 print()
             else:
                 Affichage().affirmation("Voici les monuments que vous pouvez acheter :")
                 if retour:
                     Affichage().affirmation("   Numero 0 : Revenir à l'achat d'établissement")
-                for i in range (nombre_monuments_achetables):
-                    Affichage().choix_monuments(i+1, monuments_achetables[i].nom, monuments_achetables[i].cout)
+                for i in range(nombre_monuments_achetables):
+                    Affichage().choix_monuments(i + 1, monuments_achetables[i].nom, monuments_achetables[i].cout)
                 minimum = 0 if retour else 1
-                numero_monument= Affichage().question_choix("Quel monument voulez-vous acheter ? Dites son numéro.", minimum, nombre_monuments_achetables)
-                if numero_monument == 0 :
+                numero_monument = Affichage().question_choix("Quel monument voulez-vous acheter ? Dites son numéro.", minimum, nombre_monuments_achetables)
+                if numero_monument == 0:
                     print()
-                    self.achat_etablissment(tour,double)
+                    self.achat_etablissment(tour, double)
                     return
-                tour.acheter_monuments(monuments_achetables[numero_monument-1])
-                Affichage().affirmation(f"Vous avez acheté {monuments_achetables[numero_monument-1].nom}")
+                tour.acheter_monuments(monuments_achetables[numero_monument - 1])
+                Affichage().affirmation(f"Vous avez acheté {monuments_achetables[numero_monument - 1].nom}")
                 Affichage().affirmation(f"Vous avez {tour.argent} pièces.")
         Affichage().aff_espace("=")
 
         # Si le joueur possède le parc d'attractions et a fait un double, on le fait rejouer.
         for monument in tour.list_monuments_acquis:
-            if monument.nom=="Parc d'attraction" and double==True and not tour.gagnant():
+            if monument.nom == "Parc d'attraction" and double == True and not tour.gagnant():
                 self.jouer_action(tour)
 
+    def tester(self):
+        """Teste la classe Plateau."""
+        p = Plateau()
+        p.ajouter_etablissement(Champs_de_ble())
+        p.ajouter_etablissement(Boulangerie())
+        p.ajouter_etablissement(Stade())
+        p.ajouter_monument(Gare())
 
+        j = Joueur("Alice", False, "rien")
+        p._list_joueur = [j]
+        p.ini_debut_partie()
+        assert "Champsdeble" in j.list_etablissements_acquis
+        assert "Boulangerie" in j.list_etablissements_acquis
 
+        achetables = [e.nom for e in p.etablissements_achetables(j)]
+        assert "Champsdeble" in achetables
+        assert "Stade" not in achetables
+        assert p.monuments_achetables(j) == []
+        j.paie(2)
+        assert len(p.monuments_achetables(j)) == 1
+        print("Test Plateau réussi")
 
 
 Jeu=Plateau()
@@ -950,3 +1064,12 @@ Jeu.ajouter_monument(tour_radio)
 
 
 Jeu.demarrer_jeu()
+
+if __name__ == "__main__":
+    De().tester()
+    Monuments("Test", 0).tester()
+    Affichage().tester()
+    Joueur("Test", False, "rien").tester()
+    Etablissement("Test", 0, [], "bleu", "champs", 0, 1).tester()
+    OrdreJoueurs([Joueur("J1", False, "rien"), Joueur("J2", False, "rien")]).tester()
+    Plateau().tester()
