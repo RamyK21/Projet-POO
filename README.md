@@ -252,7 +252,7 @@ class Joueur:
             self._list_etablissements_acquis[etab.nom] = [etab, 1]
 
     def retire_etablissement (self, nom :str ):
-        """Retire un établissement de la liste des établissements du joueur. (utile pour le Centre d'affaires)"""
+        """Retire un établissement de la liste des établissements du joueur.(C'est utile pour le Centre d'affaires)"""
         etab , qte = self.list_etablissements_acquis[nom]
         if qte == 1 :
             del self._list_etablissements_acquis[nom]
