@@ -3,11 +3,11 @@
 
 import numpy as np
 import random
-from abc import ABC, abstractmethod
 import time
 from unittest.mock import patch
-from colorama import Fore, Style, init
-init(autoreset=True)   # la couleur est remise à zéro à la fin de chaque print
+from colorama import Fore, Style, init , deinit
+deinit()
+init(autoreset=True)    # la couleur est remise à zéro à la fin de chaque print
 
 class De:
     def __init__(self, seed=None):
@@ -57,11 +57,6 @@ class Monuments:
     def cout(self):
       return self._cout
 
-    def obtenu(self, joueur: 'Joueur'):
-        """Renvoie True si le monument a déjà été acheté par le joueur."""
-        if self._nom in joueur._list_monuments:
-            return(True)
-        
     def tester(self):
         """Teste la classe Monuments et ses sous-classes."""
         gare = Gare()
@@ -98,14 +93,15 @@ def colorer_nom(nom, couleur):
     return COULEURS.get(couleur, "") + nom + Style.RESET_ALL
 
 class Affichage:
-    Delai = 0.5
+    Delai = 0
     
     def pause(self):
         time.sleep(Affichage.Delai)
         
-    def affirmation(self,affirmation):
+    def affirmation(self,affirmation,pause=True):
         print(affirmation)
-        self.pause()
+        if pause:
+            self.pause()
     
     def aff_compte(self,nom,argent):
         print(f"{nom} {Fore.YELLOW}argent{Style.RESET_ALL} : {argent}")
@@ -148,13 +144,13 @@ class Affichage:
         self.pause()
     
     def aff_choix(self,num, choix):
-        print(f"   Numéro {num}: {choix}")
+        print(f"   Numéro {num} : {choix}")
         
     def aff_espace(self,symbole):
         print('\n' + symbole * 40)
     
-    def choix_etab(self,n,nom_etab,cout,nombre_ex,couleur):
-        print(f"   Numéro {n} : {colorer_nom(nom_etab, couleur)} pour {cout} {Fore.YELLOW}pièces{Style.RESET_ALL}, il en reste {nombre_ex}")
+    def choix_etab(self,n,nom_etab,cout,nombre_ex,couleur,etab_valeur):
+        print(f"   Numéro {n} : {colorer_nom(nom_etab, couleur)} pour {cout} {Fore.YELLOW}pièces{Style.RESET_ALL}, il en reste {nombre_ex} , valeur : {etab_valeur}")
             
     def choix_monuments(self,n,nom,cout):
         print(f"   Numéro {n} : {nom} pour {cout} {Fore.YELLOW}pièces{Style.RESET_ALL}")
@@ -175,6 +171,31 @@ class Affichage:
     
     def aff_argent(self,nom,argent):
         print(f"{nom} possède {argent} {Fore.YELLOW}pièces{Style.RESET_ALL}")
+        
+    def aff_easter_egg(self):
+        dessin = [
+           r"       ___________      ",
+           r"      '._==_==_=_.'     ",
+           r"      .-\:      /-.    ",
+           r"     | (|:.     |) |    ",
+           r"      '-|:.     |-'     ",
+           r"        \::.    /       ",
+           r"         '::. .'        ",
+           r"           ) (          ",
+           r"         _.' '._        ",
+           r"        '-------'       ",
+        ]
+        print()
+        for ligne in dessin:
+            print(Fore.YELLOW + Style.BRIGHT + ligne)
+        print("BRAVO VOUS AVEZ TOUVER L'EASTER EGG")
+        print()
+        print("Vous gagnez une pièce et la Gare ")
+        print("BONNE CHANCE")
+        time.sleep(3)
+        print()
+        print()
+        print()
         
     def tester(self):
         """Teste la classe Affichage avec des entrées simulées."""
@@ -198,7 +219,6 @@ class Joueur:
         self._argent:int=3
         self._list_monuments_acquis:list=[]
         self._list_etablissements_acquis:list={} 
-        self._nombre_dés:int=1
         self._IA:bool=IA
         self._difficulte = difficulte
 
@@ -425,7 +445,7 @@ class Etablissement:
     def tester(self):
         """Teste Etablissement et plusieurs sous-classes."""
         ancien_delai = Affichage.Delai
-        Affichage.Delai = 0
+        Affichage.Delai = 0.0
         try:
             j1 = Joueur("Ramy", False, "rien")
             j2 = Joueur("Sacha", False, "rien")
@@ -537,7 +557,7 @@ class Centre_d_affaires(Etablissement):
         elif len(autre_l) == 0:
             Affichage().affirmation("Il n'y a pas de cartes échangeables.")
             return
-        Affichage().affirmation("Vos établissements")
+        Affichage().affirmation("Vos établissements", pause=False)
         for k in range(len(mes_etablissements)):
             Affichage().aff_choix(k + 1, mes_etablissements[k].nom_couleur)
         P = Affichage().question_Y_N("Voulez-vous échanger un établissement ? (Y or N)")
@@ -545,9 +565,9 @@ class Centre_d_affaires(Etablissement):
             return
         # Choix de sa carte, du joueur cible puis de la carte à récupérer
         R = Affichage().question_choix("Quel établissement voulez-vous échanger ? Dites son numéro.", 1, len(mes_etablissements))
-        Affichage().affirmation("Quel joueur souhaitez-vous voler ?")
+        Affichage().affirmation("Quel joueur souhaitez-vous voler ?", pause=False)
         for k in range(len(autre_l)):
-            noms = [e.nom_couleur for e in autre_l[k].etablissement_echangeable()]
+            noms = ", ".join(e.nom_couleur for e in autre_l[k].etablissement_echangeable())
             Affichage().aff_choix(k + 1, f"{autre_l[k].nom} {noms}")
         N = Affichage().question_choix("Dites son numéro.", 1, len(autre_l))
         J = autre_l[N - 1]
@@ -701,7 +721,7 @@ class OrdreJoueurs:
     
 
 class Plateau:
-    def __init__(self,ordre_joueurs: OrdreJoueurs |None=None):
+    def __init__(self):
         self._list_monuments=[]
         self._list_etablissements=[]
         self._catalogue = {}
@@ -805,6 +825,19 @@ class Plateau:
     def monuments_achetables(self, joueur) -> list:
         """Retourne les monuments que le joueur peut payer."""
         return [carte for carte in self._list_monuments if (carte.cout <= joueur.argent and carte not in joueur.list_monuments_acquis)]
+    
+    def easter_egg(self,tour):
+        if tour.argent > 0:
+            return
+        for etab ,qte in tour.list_etablissements_acquis.values() :
+            if etab.couleur != "vert" or min(etab.valeur) < 7 :
+                return
+        if tour.possede_monument("Gare"):
+            return
+        Affichage().aff_easter_egg()
+        tour.paie(1)
+        tour.list_monuments_acquis.append(Gare())
+            
 
 
     def jouer_action(self, tour):
@@ -847,6 +880,7 @@ class Plateau:
             [lancer_valeur, double] = self._des.lancer(nombre_des, tour)
             Affichage().affirmation(f"Votre lancer de dés a fait {lancer_valeur}")
         Affichage().aff_espace("-")
+        self.easter_egg(tour)
         self.jouer_etablissement(tour, lancer_valeur, double)
 
         
@@ -867,16 +901,16 @@ class Plateau:
         self.affichage_cartes(tour, double)
     
     def affichage_cartes(self,tour,double):
-        Affichage().affirmation("Vos établissements")
+        Affichage().affirmation("Vos établissements", pause=False)
         for etab , qte in tour.list_etablissements_acquis.values():
-            Affichage().affirmation(f"   Exemplaires : {qte}   Nom : {etab.nom_couleur}")
+            Affichage().affirmation(f"   Exemplaires : {qte}   Nom : {etab.nom_couleur} , Valeur : {etab.valeur}", pause=False)
         print()
         if len(tour.list_monuments_acquis) == 0 :
-            Affichage().affirmation("Vous ne possédez pas de monument")
+            Affichage().affirmation("Vous ne possédez pas de monument", pause=False)
         else :
-            Affichage().affirmation("Vos monuments")
+            Affichage().affirmation("Vos monuments", pause=False)
             for j in range(len(tour.list_monuments_acquis)):
-                Affichage().affirmation(f"{tour.list_monuments_acquis[j].nom}")
+                Affichage().affirmation(f"{tour.list_monuments_acquis[j].nom}", pause=False)
         print()
         if len(self.monuments_achetables(tour)) > 0 and tour.IA == True:
             self.achat_monument_ia(tour,double)        
@@ -943,14 +977,14 @@ class Plateau:
             # Rien à acheter côté établissements : on propose directement les monuments (s'il y en a)
             self.achat_monument(tour, False, double, False)
         else:
-            Affichage().affirmation("Voici les établissements que vous pouvez acheter :")
-            Affichage().affirmation("   Numéro 0 : Ne rien faire")
+            Affichage().affirmation("Voici les établissements que vous pouvez acheter :", pause=False)
+            Affichage().affirmation("   Numéro 0 : Ne rien faire", pause=False)
             for i in range(nombre_etablissements_achetables):
-                Affichage().choix_etab(i + 1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex,etablissements_achetables[i].couleur)
+                Affichage().choix_etab(i + 1, etablissements_achetables[i].nom, etablissements_achetables[i].cout, etablissements_achetables[i].nombre_ex,etablissements_achetables[i].couleur,etablissements_achetables[i].valeur)
             numero_max = nombre_etablissements_achetables
             if monuments_dispo:
                 numero_max = nombre_etablissements_achetables + 1
-                Affichage().affirmation(f"   Numéro {numero_max} : Acheter un monument")
+                Affichage().affirmation(f"   Numéro {numero_max} : Acheter un monument", pause=False)
             numero_etablissement = Affichage().question_choix("Que souhaitez-vous faire ? Dites son numéro.", 0, numero_max)
 
             if monuments_dispo and numero_etablissement == numero_max:
@@ -981,9 +1015,9 @@ class Plateau:
                 Affichage().affirmation("Vous ne pouvez acheter aucun monument.")
                 print()
             else:
-                Affichage().affirmation("Voici les monuments que vous pouvez acheter :")
+                Affichage().affirmation("Voici les monuments que vous pouvez acheter :", pause=False)
                 if retour:
-                    Affichage().affirmation("   Numéro 0 : Revenir à l'achat d'un établissement")
+                    Affichage().affirmation("   Numéro 0 : Revenir à l'achat d'un établissement", pause=False)
                 for i in range(nombre_monuments_achetables):
                     Affichage().choix_monuments(i + 1, monuments_achetables[i].nom, monuments_achetables[i].cout)
                 minimum = 0 if retour else 1
