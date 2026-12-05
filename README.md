@@ -88,6 +88,8 @@ class Tour_radio (Monuments):
 COULEURS = {"vert": Fore.GREEN + Style.BRIGHT, "bleu": Fore.BLUE + Style.BRIGHT,
             "rouge": Fore.RED + Style.BRIGHT, "violet": Fore.MAGENTA}
 
+TROPHEE = "🏆"
+
 def colorer_nom(nom, couleur):
     """Renvoie le nom écrit dans la couleur de la carte (vert, bleu, rouge ou violet)."""
     return COULEURS.get(couleur, "") + nom + Style.RESET_ALL
@@ -837,6 +839,7 @@ class Plateau:
         Affichage().aff_easter_egg()
         tour.paie(1)
         tour.list_monuments_acquis.append(Gare())
+        tour._nom = f"{tour._nom} {TROPHEE}"
             
 
 
